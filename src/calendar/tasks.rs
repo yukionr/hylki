@@ -445,7 +445,6 @@ fn japanese_due(text: &str, today: NaiveDate) -> Option<(&str, NaiveDate)> {
         if ["明日香", "明日葉", "今日子", "本日付"]
             .iter()
             .any(|s| text.starts_with(s))
-            || rest.starts_with('の')
             || rest.starts_with("から")
         {
             return None;
@@ -460,6 +459,20 @@ fn japanese_due(text: &str, today: NaiveDate) -> Option<(&str, NaiveDate)> {
             i64::from(day.days_since(today.weekday())),
         )
     };
+    // In 今日の21時に映画, の introduces a time. In 明日の会議 it
+    // describes the meeting and need not say when the task is due.
+    if let Some(title) = rest.strip_prefix('の') {
+        static CLOCK: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+            regex::Regex::new(concat!(
+                r"^(?:午前|午後)?(?:[01０１]?[0-9０-９]|[2２][0-3０-３])",
+                r"(?:時(?:半|[0-5０-５]?[0-9０-９]分)?|[:：][0-5０-５][0-9０-９])",
+                r"(?:に|から|まで|[、,\s]|$)",
+            ))
+            .expect("valid Japanese clock expression")
+        });
+        let title = title.trim_start();
+        return CLOCK.is_match(title).then(|| (title, today + Duration::days(days)));
+    }
     let title = rest
         .strip_prefix("までに")
         .or_else(|| rest.strip_prefix("中に"))
