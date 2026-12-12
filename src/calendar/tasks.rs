@@ -419,7 +419,7 @@ fn touch(node: &mut Node, was: &Comp) {
 fn japanese_due(text: &str, today: NaiveDate) -> Option<(&str, NaiveDate)> {
     use chrono::{Datelike, Weekday};
 
-    let relative = [
+    let relative_days = [
         ("今日", 0),
         ("本日", 0),
         ("今夜", 0),
@@ -437,7 +437,7 @@ fn japanese_due(text: &str, today: NaiveDate) -> Option<(&str, NaiveDate)> {
         ("土曜", Weekday::Sat),
         ("日曜", Weekday::Sun),
     ];
-    let relative = relative
+    let relative = relative_days
         .iter()
         .find_map(|(word, days)| text.strip_prefix(word).map(|rest| (rest, *days)));
     let (rest, days) = if let Some((rest, days)) = relative {
@@ -445,7 +445,6 @@ fn japanese_due(text: &str, today: NaiveDate) -> Option<(&str, NaiveDate)> {
         if ["明日香", "明日葉", "今日子", "本日付"]
             .iter()
             .any(|s| text.starts_with(s))
-            || rest.starts_with("から")
         {
             return None;
         }
@@ -459,6 +458,17 @@ fn japanese_due(text: &str, today: NaiveDate) -> Option<(&str, NaiveDate)> {
             i64::from(day.days_since(today.weekday())),
         )
     };
+    // A range, a pair of days or a modifier like 明日分の names no single deadline.
+    if ["から", "分の", "までの", "以降", "以前"]
+        .iter()
+        .any(|s| rest.starts_with(s))
+        || rest.strip_prefix('と').is_some_and(|next| {
+            relative_days.iter().any(|(word, _)| next.starts_with(word))
+                || weekdays.iter().any(|(word, _)| next.starts_with(word))
+        })
+    {
+        return None;
+    }
     // In 今日の21時に映画, の introduces a time. In 明日の会議 it
     // describes the meeting and need not say when the task is due.
     if let Some(title) = rest.strip_prefix('の') {
@@ -475,6 +485,7 @@ fn japanese_due(text: &str, today: NaiveDate) -> Option<(&str, NaiveDate)> {
     }
     let title = rest
         .strip_prefix("までに")
+        .or_else(|| rest.strip_prefix("まで"))
         .or_else(|| rest.strip_prefix("中に"))
         .or_else(|| rest.strip_prefix('に'));
     // Require a boundary after a weekday to preserve 金曜ロードショー.
