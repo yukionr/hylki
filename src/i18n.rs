@@ -33,19 +33,23 @@ pub(crate) fn locale_env(with_language: bool) -> impl Iterator<Item = String> {
         .filter_map(|k| std::env::var(k).ok())
 }
 
+fn needs_message_locale(locale: &str) -> bool {
+    matches!(locale.split('.').next(), Some("" | "C" | "POSIX"))
+}
+
 /// Bind the text domain. Called once, first thing in `main`, before GTK
 /// (which would otherwise set the locale without our domain in place).
 pub(crate) fn init() {
     // A language chosen in Settings (#179) goes to gettext through
     // LANGUAGE, which it consults on every lookup, ahead of the locale.
-    // Under the C locale gettext ignores LANGUAGE, so a system without a
-    // locale of its own still gets the chosen language via C.UTF-8 for
-    // messages. Single-threaded here, so setting the environment is safe.
+    // Single-threaded here, so setting the environment is safe.
     let chosen = crate::config::load_language();
     apply_language(&chosen);
+    let requested = locale_env(false).find(|v| !v.is_empty()).unwrap_or_default();
     // SAFETY: called once at the very start of main, before any other
     // thread exists (setlocale is not thread-safe).
-    if unsafe { gettextrs::setlocale(LocaleCategory::LcAll, "") }.is_none() {
+    let missing = unsafe { gettextrs::setlocale(LocaleCategory::LcAll, "") }.is_none();
+    if missing {
         // The session's locale is one the C library here lacks (a Flatpak
         // runtime without that language's locale extension), which leaves
         // the process in the ASCII "C" locale, and every child inherits the
@@ -57,12 +61,23 @@ pub(crate) fn init() {
         std::env::set_var("LC_ALL", "C.UTF-8");
         unsafe { gettextrs::setlocale(LocaleCategory::LcAll, "C.UTF-8") };
     }
-    if !chosen.is_empty() {
-        let bare = locale_env(false)
-            .find(|v| !v.is_empty())
-            .is_none_or(|v| v == "C" || v == "POSIX");
-        if bare {
-            unsafe { gettextrs::setlocale(LocaleCategory::LcMessages, "C.UTF-8") };
+    // GNU gettext can ignore LANGUAGE even in C.UTF-8. Use a real
+    // message locale to enable catalogue lookup, leaving date, number
+    // and character handling alone. GTK would otherwise reset it.
+    if missing || needs_message_locale(&requested) {
+        if missing && !needs_message_locale(&requested)
+            && std::env::var("LANGUAGE").unwrap_or_default().is_empty()
+        {
+            std::env::set_var("LANGUAGE", &requested);
+        }
+        if std::env::var("LANGUAGE").is_ok_and(|s| !s.is_empty()) {
+            for locale in ["en_US.UTF-8", "en_GB.UTF-8", "ja_JP.UTF-8"] {
+                // SAFETY: still in single-threaded startup, before GTK.
+                if unsafe { gettextrs::setlocale(LocaleCategory::LcMessages, locale) }.is_some() {
+                    gtk::disable_setlocale();
+                    break;
+                }
+            }
         }
     }
     let Some(dir) = locale_dir() else { return };
@@ -247,6 +262,16 @@ mod tests {
         assert_eq!(fill(s("{a} {b}"), &[("a", "{b}"), ("b", "x")]), "x x");
         // An earlier placeholder in a later value is not revisited.
         assert_eq!(fill(s("{a} {b}"), &[("a", "x"), ("b", "{a}")]), "x {a}");
+    }
+
+    #[test]
+    fn c_locales_need_a_message_locale_for_an_explicit_language() {
+        for locale in ["", "C", "POSIX", "C.UTF-8", "C.utf8"] {
+            assert!(super::needs_message_locale(locale), "{locale}");
+        }
+        for locale in ["ja_JP.UTF-8", "fr_FR", "en_US.utf8"] {
+            assert!(!super::needs_message_locale(locale), "{locale}");
+        }
     }
 
     #[test]
