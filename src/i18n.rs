@@ -21,6 +21,37 @@ use std::path::{Path, PathBuf};
 use gettextrs::LocaleCategory;
 
 const DOMAIN: &str = "hylki";
+static DIRECT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// On a C-only runtime, select an installed catalogue in LANGUAGE order.
+fn catalogue_language<'a>(languages: &'a str, available: impl Fn(&str) -> bool) -> &'a str {
+    for locale in languages.split(':').filter(|s| !s.is_empty()) {
+        let code = locale.split(['.', '@']).next().unwrap_or_default();
+        let lang = code.split(['_', '-']).next().unwrap_or_default();
+        if matches!(lang, "C" | "POSIX" | "en") {
+            break;
+        }
+        for name in [code, lang] {
+            if !name.is_empty()
+                && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                && available(name)
+            {
+                return name;
+            }
+        }
+    }
+    "en"
+}
+
+fn direct_language(dir: &Path) {
+    let languages = std::env::var("LANGUAGE")
+        .unwrap_or_default()
+        .replace('-', "_");
+    let code = catalogue_language(&languages, |name| {
+        dir.join(name).join("LC_MESSAGES/hylki.mo").is_file()
+    });
+    patois::init(DOMAIN, dir, code);
+}
 
 /// The values of the locale variables that are set, in the order gettext
 /// consults them for messages: `LANGUAGE` (a list of languages) first when
@@ -64,6 +95,7 @@ pub(crate) fn init() {
     // GNU gettext can ignore LANGUAGE even in C.UTF-8. Use a real
     // message locale to enable catalogue lookup, leaving date, number
     // and character handling alone. GTK would otherwise reset it.
+    let Some(dir) = locale_dir() else { return };
     if missing || needs_message_locale(&requested) {
         if missing && !needs_message_locale(&requested)
             && std::env::var("LANGUAGE").unwrap_or_default().is_empty()
@@ -71,16 +103,20 @@ pub(crate) fn init() {
             std::env::set_var("LANGUAGE", &requested);
         }
         if std::env::var("LANGUAGE").is_ok_and(|s| !s.is_empty()) {
-            for locale in ["en_US.UTF-8", "en_GB.UTF-8", "ja_JP.UTF-8"] {
-                // SAFETY: still in single-threaded startup, before GTK.
-                if unsafe { gettextrs::setlocale(LocaleCategory::LcMessages, locale) }.is_some() {
-                    gtk::disable_setlocale();
-                    break;
-                }
+            let usable = ["en_US.UTF-8", "en_GB.UTF-8", "ja_JP.UTF-8"]
+                .iter()
+                .any(|locale| {
+                    // SAFETY: still in single-threaded startup, before GTK.
+                    unsafe { gettextrs::setlocale(LocaleCategory::LcMessages, *locale) }.is_some()
+                });
+            if usable {
+                gtk::disable_setlocale();
+            } else {
+                direct_language(DIRECT.get_or_init(|| dir));
+                return;
             }
         }
     }
-    let Some(dir) = locale_dir() else { return };
     let bound = gettextrs::bindtextdomain(DOMAIN, dir.clone())
         .and_then(|_| gettextrs::bind_textdomain_codeset(DOMAIN, "UTF-8"))
         .and_then(|_| gettextrs::textdomain(DOMAIN));
@@ -113,6 +149,9 @@ pub(crate) fn apply_language(code: &str) {
     }
     if !code.is_empty() {
         std::env::set_var("LANGUAGE", code);
+    }
+    if let Some(dir) = DIRECT.get() {
+        direct_language(dir);
     }
 }
 
@@ -160,6 +199,9 @@ fn has_catalogue(dir: &Path) -> bool {
 
 /// The translation of `s`, or `s` itself.
 pub(crate) fn i18n(s: &str) -> String {
+    if DIRECT.get().is_some() {
+        return patois::t(s);
+    }
     gettextrs::gettext(s)
 }
 
@@ -167,23 +209,35 @@ pub(crate) fn i18n(s: &str) -> String {
 /// depends on where it is used: German says "An" for a recipient's "To"
 /// but "Bis" for the end of a time span (#734).
 pub(crate) fn i18n_c(context: &str, s: &str) -> String {
+    if DIRECT.get().is_some() {
+        let key = format!("{context}\u{4}{s}");
+        let translated = patois::t(&key);
+        return if translated == key {
+            s.to_owned()
+        } else {
+            translated
+        };
+    }
     gettextrs::pgettext(context, s)
 }
 
 /// The plural-aware translation: `singular` or `plural` in English, the
 /// language's own form for `n` elsewhere.
 pub(crate) fn ni18n(singular: &str, plural: &str, n: u32) -> String {
+    if DIRECT.get().is_some() {
+        return patois::nt(singular, plural, u64::from(n));
+    }
     gettextrs::ngettext(singular, plural, n)
 }
 
 /// Translate, then fill `{name}` placeholders from `args`.
 pub(crate) fn i18n_f(s: &str, args: &[(&str, &str)]) -> String {
-    fill(gettextrs::gettext(s), args)
+    fill(i18n(s), args)
 }
 
 /// Plural-aware [`i18n_f`]; `{n}` is not filled in automatically, pass it.
 pub(crate) fn ni18n_f(singular: &str, plural: &str, n: u32, args: &[(&str, &str)]) -> String {
-    fill(gettextrs::ngettext(singular, plural, n), args)
+    fill(ni18n(singular, plural, n), args)
 }
 
 /// Mark a string for extraction without translating it here — for
@@ -262,6 +316,19 @@ mod tests {
         assert_eq!(fill(s("{a} {b}"), &[("a", "{b}"), ("b", "x")]), "x x");
         // An earlier placeholder in a later value is not revisited.
         assert_eq!(fill(s("{a} {b}"), &[("a", "x"), ("b", "{a}")]), "x {a}");
+    }
+
+    #[test]
+    fn direct_catalogue_respects_language_order_and_english() {
+        let available = |s: &str| matches!(s, "ja" | "pt_BR");
+        assert_eq!(
+            super::catalogue_language("xx:ja_JP.UTF-8:en", available),
+            "ja"
+        );
+        assert_eq!(super::catalogue_language("pt_BR:ja", available), "pt_BR");
+        assert_eq!(super::catalogue_language("en:ja", available), "en");
+        assert_eq!(super::catalogue_language("C:ja", available), "en");
+        assert_eq!(super::catalogue_language("../ja", |_| true), "en");
     }
 
     #[test]
