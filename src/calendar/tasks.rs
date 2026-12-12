@@ -414,11 +414,83 @@ fn touch(node: &mut Node, was: &Comp) {
     node.replace(format!("LAST-MODIFIED:{}", utc_now_value()));
 }
 
+/// Recognise a Japanese date at the start of a task without relying on
+/// spaces or the system's weekday names. Leave mail selections untouched.
+fn japanese_due(text: &str, today: NaiveDate) -> Option<(&str, NaiveDate)> {
+    use chrono::{Datelike, Weekday};
+
+    let relative = [
+        ("今日", 0),
+        ("本日", 0),
+        ("今夜", 0),
+        ("明日", 1),
+        ("あした", 1),
+        ("明後日", 2),
+        ("あさって", 2),
+    ];
+    let weekdays = [
+        ("月曜", Weekday::Mon),
+        ("火曜", Weekday::Tue),
+        ("水曜", Weekday::Wed),
+        ("木曜", Weekday::Thu),
+        ("金曜", Weekday::Fri),
+        ("土曜", Weekday::Sat),
+        ("日曜", Weekday::Sun),
+    ];
+    let relative = relative
+        .iter()
+        .find_map(|(word, days)| text.strip_prefix(word).map(|rest| (rest, *days)));
+    let (rest, days) = if let Some((rest, days)) = relative {
+        // Avoid taking a name or the subject of a task for its deadline.
+        if ["明日香", "明日葉", "今日子", "本日付"]
+            .iter()
+            .any(|s| text.starts_with(s))
+            || rest.starts_with('の')
+            || rest.starts_with("から")
+        {
+            return None;
+        }
+        (rest, days)
+    } else {
+        let (rest, day) = weekdays
+            .iter()
+            .find_map(|(word, day)| text.strip_prefix(word).map(|rest| (rest, day)))?;
+        (
+            rest.strip_prefix('日').unwrap_or(rest),
+            i64::from(day.days_since(today.weekday())),
+        )
+    };
+    let title = rest
+        .strip_prefix("までに")
+        .or_else(|| rest.strip_prefix("中に"))
+        .or_else(|| rest.strip_prefix('に'));
+    // Require a boundary after a weekday to preserve 金曜ロードショー.
+    if title.is_none()
+        && relative.is_none()
+        && !rest.is_empty()
+        && !rest.starts_with(char::is_whitespace)
+        && !rest.starts_with(['、', ','])
+    {
+        return None;
+    }
+    let title = title
+        .unwrap_or(rest)
+        .trim_start_matches(['、', ','])
+        .trim_start();
+    Some((
+        if title.is_empty() { text } else { title },
+        today + Duration::days(days),
+    ))
+}
+
 /// A line typed in the panel: the title, and the day it names ("Pay rent on
 /// Friday"). A time is kept in the title, where it can still be read: a due
 /// date here has none.
 pub(crate) fn typed(text: &str, words: &super::Words, today: NaiveDate) -> (String, Option<NaiveDate>) {
     let text = text.trim();
+    if let Some((title, due)) = japanese_due(text, today) {
+        return (title.to_string(), Some(due));
+    }
     let found = super::find(text, words, today);
     let title = match found.date {
         Some(_) if found.start.is_none() => super::title(text, &found.spans),

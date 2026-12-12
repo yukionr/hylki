@@ -204,6 +204,48 @@ fn a_task_for_another_list_leaves_the_old_one_behind() {
 }
 
 #[test]
+fn japanese_task_dates_work_without_a_japanese_system_locale() {
+    let words = Words::english(false);
+    for (text, title, offset) in [
+        ("金曜日に家賃を払う", "家賃を払う", 1),
+        ("金曜日 家賃を払う", "家賃を払う", 1),
+        ("金曜日中に返信", "返信", 1),
+        ("金曜までに家賃を払う", "家賃を払う", 1),
+        ("明日家賃を払う", "家賃を払う", 1),
+        ("明日  家賃を払う", "家賃を払う", 1),
+        ("あした、買い物", "買い物", 1),
+        ("今日中に返信する", "返信する", 0),
+        ("明後日10時に連絡", "10時に連絡", 2),
+        ("木曜日に確認", "確認", 0),
+        ("水曜日に確認", "確認", 6),
+        ("日曜日に洗濯", "洗濯", 3),
+        ("金曜日", "金曜日", 1),
+    ] {
+        assert_eq!(
+            typed(text, &words, today()),
+            (title.into(), Some(today() + Duration::days(offset))),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn japanese_task_titles_keep_unrelated_words() {
+    let words = Words::english(false);
+    for text in [
+        "明日香さんに電話",
+        "明日葉を買う",
+        "明日の会議を準備する",
+        "明日からの出張の準備",
+        "金曜ロードショーを見る",
+        "水道代を払う",
+        "毎週金曜日に掃除",
+    ] {
+        assert_eq!(typed(text, &words, today()), (text.into(), None), "{text}");
+    }
+}
+
+#[test]
 fn a_typed_line_gives_its_date() {
     let words = Words::english(false);
     let t = |s: &str| typed(s, &words, today());

@@ -8344,7 +8344,7 @@ msgid "Add to {list}"
 msgstr "{list} に追加"
 
 msgid "A day in the text sets the due date: “Pay rent on Friday”."
-msgstr "「Pay rent on Friday」のように曜日を含めると、期限を設定できます。"
+msgstr "「金曜日に家賃を払う」のように入力すると、金曜日が期限になります。"
 
 msgid "No Task Lists"
 msgstr "タスクリストがありません"
