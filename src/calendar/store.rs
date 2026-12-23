@@ -12,6 +12,8 @@ use super::tree::Node;
 use super::twins::{Answer, Choice, Twins};
 use super::AccountNames;
 
+pub(crate) use super::eds_cal::load_panel;
+
 /// What a calendar is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CalKind {

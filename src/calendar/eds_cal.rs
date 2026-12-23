@@ -144,8 +144,39 @@ fn gone(e: &str) -> bool {
 
 /// Read every object of `cal`.
 pub(crate) fn load(cal: &CalInfo) -> Result<Loaded, String> {
+    load_matching(cal, "#t")
+}
+
+/// Keep whole series, including exceptions moved out of the panel's range.
+/// The extra day at either end covers local dates and floating times when
+/// the calendar and the desktop use different time zones.
+fn panel_query(day: chrono::NaiveDate, ahead: u32) -> String {
+    let from = day - chrono::Duration::days(1);
+    let to = day + chrono::Duration::days(i64::from(ahead) + 2);
+    format!(
+        r#"(or (has-recurrences?) (occur-in-time-range? (make-time "{}T000000Z") (make-time "{}T000000Z")))"#,
+        from.format("%Y%m%d"),
+        to.format("%Y%m%d"),
+    )
+}
+
+pub(crate) fn load_panel(cal: &CalInfo, day: chrono::NaiveDate, ahead: u32) -> Result<Loaded, String> {
+    load_matching(cal, &panel_query(day, ahead))
+}
+
+fn load_matching(cal: &CalInfo, query: &str) -> Result<Loaded, String> {
     let conn = conn()?;
-    let reply = on_calendar(&conn, cal, "GetObjectList", Some(("#t",).to_variant()), 60_000)?;
+    // A failure to open the source is not a rejected filter. Don't make an
+    // offline calendar wait through the same open timeout twice.
+    if query != "#t" {
+        open(&conn, cal)?;
+    }
+    let get = |q: &str| on_calendar(&conn, cal, "GetObjectList", Some((q,).to_variant()), 60_000);
+    // A backend that cannot filter must still show the day's events.
+    let reply = match get(query) {
+        Err(_) if query != "#t" => get("#t")?,
+        other => other?,
+    };
     let (objects,): (Vec<String>,) = reply
         .get()
         .ok_or_else(|| format!("unexpected reply to GetObjectList: {}", reply.type_()))?;
@@ -468,6 +499,16 @@ mod tests {
     use crate::calendar::AccountNames;
     use chrono::NaiveDate;
 
+    #[test]
+    fn panel_query_keeps_series_and_pads_both_edges_for_local_dates() {
+        let day = NaiveDate::from_ymd_opt(2026, 12, 26).unwrap();
+        assert_eq!(
+            panel_query(day, 7),
+            r#"(or (has-recurrences?) (occur-in-time-range? (make-time "20261225T000000Z") (make-time "20270104T000000Z")))"#
+        );
+        assert!(panel_query(day, 0).contains("20261228T000000Z"));
+    }
+
     fn occurrences(cal: &CalInfo) -> Vec<crate::calendar::model::Occ> {
         let mut l = load(cal).expect("calendar loads");
         let day = |d: u32| crate::calendar::time::day_start(NaiveDate::from_ymd_opt(2026, 11, d).unwrap());
@@ -531,6 +572,25 @@ mod tests {
         let occ = occurrences(&cal);
         assert_eq!(occ.len(), 5);
         assert!(occ.iter().any(|o| o.comp.rid.is_some()), "a changed occurrence");
+
+        // Both the master and the exception must survive a panel read even
+        // when neither falls in the requested week. A lone old event needn't.
+        let mut single = Draft::new(Span::Timed {
+            start: at(20, 9),
+            end: at(20, 10),
+            tzid: None,
+        });
+        single.summary = "Single event".into();
+        let event = edit::create(&single);
+        let single_uid = event.text("UID");
+        apply(&cal, &[Change::Create(event)]).unwrap();
+        let panel = load_panel(&cal, at(20, 9).date(), 7).unwrap();
+        assert!(panel.book.comp(&single_uid, "").is_some());
+        assert!(panel.book.comp(&third.key.uid, "").is_some());
+        assert!(panel.book.comp(&third.key.uid, &third.key.rid).is_some());
+        let later = load_panel(&cal, at(30, 9).date(), 7).unwrap();
+        assert!(later.book.comp(&single_uid, "").is_none());
+        apply(&cal, &[Change::Remove { uid: single_uid }]).unwrap();
 
         // The second removed.
         let mut l = load(&cal).unwrap();

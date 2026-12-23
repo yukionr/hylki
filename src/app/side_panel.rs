@@ -41,7 +41,12 @@ impl AppModel {
     /// Fill the panel that just came on screen.
     pub(super) fn fill_side_panel(&self) {
         match self.side_panel_shown() {
-            Some(SidePanel::Day) => self.calendar_page.emit(CalendarInput::PanelShown),
+            Some(SidePanel::Day) => {
+                // A --calendar launch will ask for the full view straight away.
+                if super::uri_queue::opening_view(self.contacts_enabled) != Some(crate::ui::sidebar::Sel::Calendar) {
+                    self.calendar_page.emit(CalendarInput::PanelShown);
+                }
+            }
             Some(SidePanel::Tasks) => self
                 .task_panel
                 .emit(TaskInput::Shown(self.calendar_account_names())),

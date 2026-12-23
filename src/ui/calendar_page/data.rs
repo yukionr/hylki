@@ -49,8 +49,28 @@ const REMOVAL_WATCH: StdDuration = StdDuration::from_secs(60);
 /// How long the calendar list is trusted before a visit lists it again.
 const LIST_AGAIN: StdDuration = StdDuration::from_secs(20);
 
+/// The right-hand panel can start without reading the entire history.
+/// Once another view needs it, the page keeps full calendars as usual.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ReadScope {
+    Full,
+    Panel { day: chrono::NaiveDate, ahead: u32 },
+}
+
+impl ReadScope {
+    fn includes(self, hidden: bool) -> bool {
+        self == Self::Full || !hidden
+    }
+
+    fn accepts(self, incoming: Self, already_loaded: bool) -> bool {
+        incoming == Self::Full || (incoming == self && !already_loaded)
+    }
+}
+
 impl CalendarPage {
     pub(super) fn on_shown(&mut self, sender: &ComponentSender<Self>) {
+        self.visited = true;
+        self.load_rest(sender);
         let stale = self.listed_at.is_none_or(|t| t.elapsed() >= LIST_AGAIN);
         if stale {
             self.list(sender, false);
@@ -68,6 +88,8 @@ impl CalendarPage {
     pub(super) fn list(&mut self, sender: &ComponentSender<Self>, reload: bool) {
         self.listed_at = Some(Instant::now());
         if reload {
+            self.read_scope = ReadScope::Full;
+            self.loading.clear();
             self.loaded.clear();
         }
         self.parts.spinner.set_visible(true);
@@ -103,9 +125,9 @@ impl CalendarPage {
                 return;
             }
         };
-        let first_time = self.calendars.is_empty();
         // Gone calendars go from the views; new ones are read.
         let uids: Vec<String> = cals.iter().map(|c| c.uid.clone()).collect();
+        self.loading.retain(|u| uids.contains(u));
         self.loaded.retain(|u, _| uids.contains(u));
         self.calendars = cals.into_iter().filter(|c| !c.tasks).collect();
         {
@@ -124,25 +146,7 @@ impl CalendarPage {
             ctx.me = super::organizer::with_calendars(std::mem::take(&mut ctx.me), &self.calendars);
         }
         self.parts.side.set_calendars(&self.calendars, &self.hidden);
-        let mut pending = Vec::new();
-        for c in self.calendars.clone() {
-            if self.loaded.contains_key(&c.uid) {
-                continue;
-            }
-            self.load(&c, sender);
-            pending.push(c.name);
-        }
-        self.show_loading(&pending);
-        if first_time {
-            // Ask the servers once a visit's first read is in.
-            let backend = self.backend;
-            let cals = self.calendars.clone();
-            std::thread::spawn(move || {
-                for c in &cals {
-                    store::refresh(backend, c);
-                }
-            });
-        }
+        self.read_calendars(sender, false);
         self.refresh();
         for file in std::mem::take(&mut self.imports) {
             self.import(file, sender);
@@ -153,18 +157,55 @@ impl CalendarPage {
         });
     }
 
-    fn load(&self, cal: &CalInfo, sender: &ComponentSender<Self>) {
+    /// Keep the events already on screen until their full reads arrive.
+    pub(super) fn load_rest(&mut self, sender: &ComponentSender<Self>) {
+        if self.read_scope != ReadScope::Full {
+            self.read_scope = ReadScope::Full;
+            self.loading.clear();
+            self.read_calendars(sender, true);
+        }
+    }
+
+    fn read_calendars(&mut self, sender: &ComponentSender<Self>, replace: bool) {
+        for c in &self.calendars {
+            if !self.read_scope.includes(self.hidden.contains(&c.uid))
+                || (!replace && self.loaded.contains_key(&c.uid))
+                || !self.loading.insert(c.uid.clone())
+            {
+                continue;
+            }
+            self.load(c, self.read_scope, sender);
+        }
+        self.show_loading();
+    }
+
+    fn load(&self, cal: &CalInfo, scope: ReadScope, sender: &ComponentSender<Self>) {
         let backend = self.backend;
         let cal = cal.clone();
         let s = sender.command_sender().clone();
         std::thread::spawn(move || {
-            let r = store::load(backend, &cal);
-            let _ = s.send(Cmd::Loaded(cal.uid.clone(), r));
+            let r = match scope {
+                ReadScope::Full => store::load(backend, &cal),
+                ReadScope::Panel { day, ahead } => store::load_panel(&cal, day, ahead),
+            };
+            let _ = s.send(Cmd::Loaded(cal.uid, scope, r));
         });
     }
 
-    pub(super) fn on_loaded(&mut self, uid: String, r: Result<Loaded, String>, sender: &ComponentSender<Self>) {
-        self.reloading.remove(&uid);
+    pub(super) fn on_loaded(
+        &mut self,
+        uid: String,
+        scope: ReadScope,
+        r: Result<Loaded, String>,
+        sender: &ComponentSender<Self>,
+    ) {
+        if !self.read_scope.accepts(scope, self.loaded.contains_key(&uid)) || self.cal(&uid).is_none() {
+            return;
+        }
+        let requested = self.loading.remove(&uid);
+        if scope == ReadScope::Full {
+            self.reloading.remove(&uid);
+        }
         match r {
             Ok(l) => {
                 if let Some((bus, path)) = &l.watch {
@@ -180,29 +221,47 @@ impl CalendarPage {
                         ctx.writable.remove(&uid);
                     }
                 }
-                self.errors.remove(&uid);
                 self.loaded.insert(uid.clone(), l);
-                self.check_removals(&uid, sender);
-                self.prune_dropped(&uid);
+                // A missing event could simply be outside the panel's dates.
+                if scope == ReadScope::Full {
+                    self.check_removals(&uid, sender);
+                    self.prune_dropped(&uid);
+                }
             }
             Err(e) => {
                 tracing::warn!(calendar = %uid, "calendar did not load: {e}");
-                self.errors.insert(uid, e);
+                // An incomplete panel read must not prevent the next visit
+                // from retrying a failed full read.
+                if requested && scope == ReadScope::Full {
+                    self.loaded.remove(&uid);
+                }
             }
         }
-        let waiting: Vec<String> = self
-            .calendars
-            .iter()
-            .filter(|c| !self.loaded.contains_key(&c.uid) && !self.errors.contains_key(&c.uid))
-            .map(|c| c.name.clone())
-            .collect();
-        self.show_loading(&waiting);
+        // Several calendars commonly finish in one turn of the main loop.
+        if !self.refresh_pending {
+            self.refresh_pending = true;
+            let s = sender.input_sender().clone();
+            glib::idle_add_local_once(move || {
+                let _ = s.send(CalendarInput::RefreshLoaded);
+            });
+        }
+    }
+
+    pub(super) fn refresh_loaded(&mut self) {
+        self.refresh_pending = false;
+        self.show_loading();
         self.refresh();
     }
 
     /// The spinner stays while any calendar is still being read, and its
     /// tooltip names them, so a slow calendar can be told from a stuck one.
-    fn show_loading(&self, names: &[String]) {
+    fn show_loading(&self) {
+        let names: Vec<&str> = self
+            .calendars
+            .iter()
+            .filter(|c| self.loading.contains(&c.uid))
+            .map(|c| c.name.as_str())
+            .collect();
         let spinner = &self.parts.spinner;
         spinner.set_visible(!names.is_empty());
         if names.is_empty() {
@@ -231,6 +290,12 @@ impl CalendarPage {
         if let Some(sub) = sub {
             self.watched.insert(uid.to_string(), sub);
         }
+        // Refresh after opening and subscribing. Racing the first read opens
+        // the same source twice and can miss the revision it brings in.
+        if let Some(cal) = self.cal(uid).cloned() {
+            let backend = self.backend;
+            std::thread::spawn(move || store::refresh(backend, &cal));
+        }
     }
 
     /// Read a changed calendar again, once a burst of changes is over:
@@ -249,7 +314,7 @@ impl CalendarPage {
         glib::timeout_add_local_once(StdDuration::from_millis(400), move || {
             std::thread::spawn(move || {
                 let r = store::load(backend, &cal);
-                let _ = s.send(Cmd::Loaded(cal.uid.clone(), r));
+                let _ = s.send(Cmd::Loaded(cal.uid, ReadScope::Full, r));
             });
         });
     }
@@ -304,7 +369,7 @@ impl CalendarPage {
             // A read already under way began too early to tell.
             if watching && self.reloading.contains(&uid) {
                 if let Some(cal) = self.calendars.iter().find(|c| c.uid == uid).cloned() {
-                    self.load(&cal, sender);
+                    self.load(&cal, ReadScope::Full, sender);
                 }
             }
         }
@@ -402,5 +467,25 @@ impl CalendarPage {
             });
         }
         self.parts.toasts.add_toast(t);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_day_panel_reads_only_visible_calendars_until_the_page_needs_the_rest() {
+        let day = chrono::NaiveDate::from_ymd_opt(2026, 12, 26).unwrap();
+        let panel = ReadScope::Panel { day, ahead: 7 };
+        assert!(panel.includes(false));
+        assert!(!panel.includes(true));
+        assert!(ReadScope::Full.includes(true));
+        assert!(panel.accepts(panel, false));
+        assert!(panel.accepts(ReadScope::Full, true));
+        // A late first read must not undo a reload, write or navigation.
+        assert!(!panel.accepts(panel, true));
+        assert!(!ReadScope::Full.accepts(panel, false));
+        assert!(!ReadScope::Full.accepts(panel, true));
     }
 }

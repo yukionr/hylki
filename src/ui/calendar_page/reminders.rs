@@ -17,7 +17,7 @@ use crate::i18n::{i18n_f, ni18n_f};
 /// How often the alarms due are looked for.
 pub(super) const TICK: u32 = 30;
 /// The longest lead time looked ahead for: a week, the longest offered.
-const AHEAD: i64 = 8 * 86_400;
+pub(super) const AHEAD_DAYS: u32 = 8;
 
 /// Whether EDS's alarm service is running: by its process, or its name on
 /// the session bus (the only way to see it from inside a Flatpak).
@@ -72,6 +72,11 @@ impl CalendarPage {
 
     /// Show the alarms that went off since the last look.
     pub(super) fn on_tick(&mut self, sender: &ComponentSender<Self>) {
+        if let super::ReadScope::Panel { day, .. } = self.read_scope {
+            if self.enabled && day != chrono::Local::now().date_naive() {
+                self.load_rest(sender);
+            }
+        }
         if !self.reminders_on() {
             self.reminded_to = None;
             return;
@@ -90,7 +95,7 @@ impl CalendarPage {
             _ => now - i64::from(TICK),
         };
         self.reminded_to = Some(now);
-        let mut occs = self.occurrences(now - 3600, now + AHEAD);
+        let mut occs = self.occurrences(now - 3600, now + i64::from(AHEAD_DAYS) * 86_400);
         // A task's alarm is the task list's to give, shown in the views or not.
         occs.retain(|o| !o.comp.task);
         for o in occs {

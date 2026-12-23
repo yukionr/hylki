@@ -314,6 +314,13 @@ impl CalendarPage {
     /// The panel came on screen: read the calendars if nothing has been.
     pub(super) fn panel_shown(&mut self, sender: &ComponentSender<Self>) {
         if self.listed_at.is_none() {
+            if self.backend == super::Backend::Eds {
+                // Even a short Coming Up list must cover the alarm sweep.
+                self.read_scope = super::ReadScope::Panel {
+                    day: self.panel_day,
+                    ahead: self.prefs.coming_up_days.max(super::reminders::AHEAD_DAYS),
+                };
+            }
             self.list(sender, false);
         }
         self.want_tasks(sender);

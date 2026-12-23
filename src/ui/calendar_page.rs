@@ -48,6 +48,7 @@ mod task_view;
 mod year;
 
 use ctx::{add_months, week_of, Act, Ctx, Shared};
+use data::ReadScope;
 use side::{Side, SideAct};
 
 pub(crate) use ctx::{long_day, weekday_name};
@@ -82,7 +83,8 @@ pub(crate) enum CalendarInput {
     Side(SideAct),
     Ask(Ask),
     Calendars(Result<Vec<CalInfo>, String>),
-    Loaded(String, Result<Loaded, String>),
+    Loaded(String, ReadScope, Result<Loaded, String>),
+    RefreshLoaded,
     /// A calendar's revision moved: another app, or the server, changed it.
     Changed(String),
     Written(String, Result<(), String>),
@@ -147,7 +149,7 @@ pub(crate) enum CalendarInput {
 #[derive(Debug)]
 pub(crate) enum Cmd {
     Calendars(Result<Vec<CalInfo>, String>),
-    Loaded(String, Result<Loaded, String>),
+    Loaded(String, ReadScope, Result<Loaded, String>),
     Written(String, Result<(), String>),
     Changed(String),
     Reload,
@@ -157,7 +159,7 @@ impl From<Cmd> for CalendarInput {
     fn from(c: Cmd) -> CalendarInput {
         match c {
             Cmd::Calendars(r) => CalendarInput::Calendars(r),
-            Cmd::Loaded(u, r) => CalendarInput::Loaded(u, r),
+            Cmd::Loaded(u, scope, r) => CalendarInput::Loaded(u, scope, r),
             Cmd::Written(u, r) => CalendarInput::Written(u, r),
             Cmd::Changed(u) => CalendarInput::Changed(u),
             Cmd::Reload => CalendarInput::Reload,
@@ -235,8 +237,12 @@ pub(crate) struct CalendarPage {
     backend: Backend,
     prefs: CalendarPrefs,
     calendars: Vec<CalInfo>,
+    read_scope: ReadScope,
+    loading: HashSet<String>,
+    refresh_pending: bool,
+    /// The full calendar need not be laid out until its first visit.
+    visited: bool,
     loaded: HashMap<String, Loaded>,
-    errors: HashMap<String, String>,
     hidden: HashSet<String>,
     view: View,
     anchor: NaiveDate,
@@ -312,8 +318,11 @@ impl Component for CalendarPage {
             view: prefs.view,
             prefs,
             calendars: Vec::new(),
+            read_scope: ReadScope::Full,
+            loading: HashSet::new(),
+            refresh_pending: false,
+            visited: false,
             loaded: HashMap::new(),
-            errors: HashMap::new(),
             anchor: today,
             search: String::new(),
             ctx,
@@ -349,17 +358,20 @@ impl Component for CalendarPage {
             CalendarInput::Shown => self.on_shown(&sender),
             CalendarInput::Reload => self.list(&sender, true),
             CalendarInput::Calendars(r) => self.on_calendars(r, &sender),
-            CalendarInput::Loaded(uid, r) => self.on_loaded(uid, r, &sender),
+            CalendarInput::Loaded(uid, scope, r) => self.on_loaded(uid, scope, r, &sender),
+            CalendarInput::RefreshLoaded => self.refresh_loaded(),
             CalendarInput::Changed(uid) => self.on_changed(uid, &sender),
             CalendarInput::Written(uid, r) => self.on_written(uid, r, &sender),
             CalendarInput::Undo => self.undo_last(&sender),
             CalendarInput::Tick => self.on_tick(&sender),
             CalendarInput::PanelShown => self.panel_shown(&sender),
             CalendarInput::PanelStep(n) => {
+                self.load_rest(&sender);
                 self.panel_day += Duration::days(i64::from(n));
                 self.refresh_panel();
             }
             CalendarInput::PanelToday => {
+                self.load_rest(&sender);
                 self.panel_day = chrono::Local::now().date_naive();
                 self.refresh_panel();
                 self.parts.panel.grid.scroll_to_start(true);
@@ -439,6 +451,9 @@ impl Component for CalendarPage {
                 }
             }
             CalendarInput::Prefs(p) => {
+                if p.coming_up_days != self.prefs.coming_up_days {
+                    self.load_rest(&sender);
+                }
                 let was = self.prefs.calendar_tasks;
                 self.set_prefs(p);
                 if self.prefs.calendar_tasks != was {
@@ -447,7 +462,10 @@ impl Component for CalendarPage {
             }
             CalendarInput::Tasks(feed) => self.on_tasks(feed),
             CalendarInput::TaskToast(text, undo) => self.task_toast(&text, undo, &sender),
-            CalendarInput::Hidden(list) => self.set_hidden(list),
+            CalendarInput::Hidden(list) => {
+                self.load_rest(&sender);
+                self.set_hidden(list);
+            }
             CalendarInput::Phone(on) => self.parts.phone.set(on),
             CalendarInput::Import(file) => {
                 if self.calendars.is_empty() {
@@ -825,14 +843,10 @@ impl CalendarPage {
         if self.parts.toggle.active_name().as_deref() != Some(name) {
             self.parts.toggle.set_active_name(Some(name));
         }
-        self.refresh_view_mut();
+        self.refresh();
         if child == "grid" {
             self.parts.grid.scroll_to_start(false);
         }
-    }
-
-    fn refresh(&mut self) {
-        self.refresh_view_mut();
     }
 
     /// Every visible occurrence in `[from, to)`, sorted by start, declined
@@ -855,12 +869,15 @@ impl CalendarPage {
         out
     }
 
-    fn refresh_view_mut(&mut self) {
+    fn refresh(&mut self) {
+        self.refresh_panel();
+        if !self.visited {
+            return;
+        }
         self.parts.title.set_label(&self.title());
         let (first, n) = self.span();
         let from = crate::calendar::time::day_start(first);
         let to = crate::calendar::time::day_start(first + Duration::days(n));
-        self.refresh_panel();
         if !self.search.is_empty() {
             let found = Rc::new(self.search_results());
             self.shown = found.clone();
