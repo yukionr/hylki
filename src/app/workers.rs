@@ -19,6 +19,7 @@ use super::model::AppModel;
 use super::msg::AppMsg;
 use super::sidebar::set_sidebar_header_compact;
 use super::sidebar_peek::SIDEBAR_RAIL_WIDTH;
+use super::unified::LIST_NEWEST;
 use super::worker_events::map_event;
 use super::AppModelWidgets;
 
@@ -279,11 +280,9 @@ impl AppModel {
         }
     }
 
-    /// Paint the mail panes straight from the disk cache, before any worker
-    /// has spoken: every enabled account's inbox is loaded synchronously at
-    /// startup, so "All Inboxes" (the launch view) is full the instant the
-    /// window appears. The workers' own cache-first loads and syncs then
-    /// replace each slice with whatever changed since the app last ran.
+    /// Prime small inboxes before the first frame. Large ones open through
+    /// the list's newest-page path instead. The tray needs all unread mail,
+    /// even from inboxes the user never opens.
     fn prime_from_cache(&mut self) {
         let Some(cache) = &self.cache else { return };
         for account in &self.accounts {
@@ -302,7 +301,12 @@ impl AppModel {
                         && r.dest_path == f.path
                 })
             };
-            let inbox = folders.iter().find(|f| f.kind == FolderKind::Inbox);
+            let inbox = folders
+                .iter()
+                .find(|f| f.kind == FolderKind::Inbox)
+                .filter(|f| {
+                    self.tray_enabled || cache.count_messages(account.id, &f.path) <= LIST_NEWEST
+                });
             for f in inbox.into_iter().chain(folders.iter().filter(counted)) {
                 let messages = cache.load_messages(account.id, &f.path, f.id);
                 if !messages.is_empty() {

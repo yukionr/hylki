@@ -18,8 +18,7 @@ use super::unified::LIST_NEWEST;
 
 /// Reads folders not seen since launch whole from the on-disk index, off
 /// the main thread: an Archive is tens of thousands of rows.
-fn read_unseen_folders(unseen: Vec<(u32, u32, String)>, sender: &ComponentSender<AppModel>) {
-    let s = sender.input_sender().clone();
+fn read_unseen_folders(unseen: Vec<(u32, u32, String)>, s: relm4::Sender<AppMsg>) {
     std::thread::spawn(move || {
         let t = std::time::Instant::now();
         let lists: Vec<((u32, u32), Vec<Message>)> = match crate::cache::Cache::open() {
@@ -204,7 +203,7 @@ impl AppModel {
             self.sync_view_flags();
         }
         if !unseen.is_empty() && self.cache.is_some() {
-            read_unseen_folders(unseen, sender);
+            read_unseen_folders(unseen, self.self_sender.clone());
         }
         self.push_index_complete();
         self.shed_large_folders();
@@ -271,7 +270,7 @@ impl AppModel {
     fn seed_unified_slices(&mut self, reqs: &[(u32, u32, String)]) -> Vec<(u32, u32, String)> {
         let mut unseen: Vec<(u32, u32, String)> = Vec::new();
         for (account_id, folder_id, path) in reqs {
-            // A folder not seen since launch (only inboxes are primed
+            // A folder not seen since launch (small inboxes are primed
             // at startup): the on-disk index has it as last synced,
             // so the view opens at once — and after a restart — rather
             // than waiting on the worker.
@@ -457,6 +456,13 @@ impl AppModel {
                 if newest.is_empty() {
                     self.message_list.emit(MessageListInput::SetLoading);
                 } else {
+                    // A large inbox skipped at startup must also fill in
+                    // offline, when the account may never answer.
+                    if kind == Some(FolderKind::Inbox) && newest.len() == LIST_NEWEST {
+                        let folders = vec![(account_id, folder_id, path.clone())];
+                        let s = self.self_sender.clone();
+                        self.after_paint(move || read_unseen_folders(folders, s));
+                    }
                     let newest = self.overlay_local_state(account_id, folder_id, newest);
                     self.message_list
                         .emit(MessageListInput::SetMessages { messages: newest });
