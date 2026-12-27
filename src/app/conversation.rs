@@ -144,7 +144,18 @@ pub(super) fn is_event_target(
 /// it has. Long enough that a cached conversation — the common case — always
 /// arrives whole, short enough that one unreachable message can't hold the
 /// reader hostage.
-pub(super) const THREAD_BODY_WAIT: std::time::Duration = std::time::Duration::from_millis(1200);
+const THREAD_BODY_WAIT: std::time::Duration = std::time::Duration::from_millis(1200);
+
+// Two 120 ms batches let nearby replies arrive together without hiding a
+// readable selection behind the spinner for a slow or unavailable sibling.
+fn wait_for_bodies(selected: Option<&Message>, elapsed: std::time::Duration) -> bool {
+    let limit = if selected.is_some_and(|m| !m.body.is_empty()) {
+        std::time::Duration::from_millis(240)
+    } else {
+        THREAD_BODY_WAIT
+    };
+    elapsed < limit
+}
 
 /// How many messages' reply headers are held for joining conversations across
 /// folders. Only a bound on memory and rebuild cost — never on correctness: a
@@ -230,6 +241,11 @@ impl AppModel {
         }
     }
 
+    pub(super) fn waiting_for_thread(&self) -> bool {
+        self.thread_opened_at
+            .is_some_and(|opened| wait_for_bodies(self.current.as_ref(), opened.elapsed()))
+    }
+
     /// Every member's body is in and the cross-folder lookup has answered:
     /// nothing more is on its way to the conversation on screen.
     pub(super) fn thread_settled(&self) -> bool {
@@ -255,15 +271,12 @@ impl AppModel {
         // render would be replaced moments later, and each replacement is a full
         // page load in the WebView — which is what the flashing was.
         let missing = self.current_thread.iter().any(|m| m.body.is_empty());
-        let waiting = self
-            .thread_opened_at
-            .is_some_and(|opened| opened.elapsed() < THREAD_BODY_WAIT);
         let unsettled = missing || self.thread_related_pending;
         let loading = if self.current_thread.len() > 1 {
             // The spinner holds the reader from the moment a thread is opened
             // until its single paint, so the wait is shown rather than papered
             // over with the message that was there before.
-            !self.thread_painted || (unsettled && waiting)
+            !self.thread_painted || (unsettled && self.waiting_for_thread())
         } else {
             primary.body.is_empty()
         };
@@ -689,6 +702,19 @@ impl AppModel {
 mod tests {
     use super::*;
     use crate::app::test_support::{labelled, msg};
+
+    #[test]
+    fn a_ready_primary_does_not_wait_for_a_slow_reply() {
+        use std::time::Duration;
+        let mut selected = msg(1, 1, 42);
+        selected.body.clear();
+        let elapsed = Duration::from_millis(240);
+        assert!(wait_for_bodies(Some(&selected), elapsed));
+        selected.body = "Ready".into();
+        assert!(wait_for_bodies(Some(&selected), Duration::from_millis(120)));
+        assert!(!wait_for_bodies(Some(&selected), elapsed));
+        assert!(!wait_for_bodies(None, THREAD_BODY_WAIT));
+    }
 
     #[test]
     fn one_gmail_message_under_three_labels_joins_the_conversation_once() {

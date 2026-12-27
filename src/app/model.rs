@@ -671,7 +671,7 @@ pub(crate) struct AppModel {
     /// When the conversation on screen was opened. Its bodies arrive one at a
     /// time, and painting each arrival meant a stack of half-built renders
     /// flashing past; the reader holds its spinner until they are all in, or
-    /// until this has been waiting [`THREAD_BODY_WAIT`].
+    /// until the grace period for the selected body expires.
     pub(super) thread_opened_at: Option<std::time::Instant>,
     /// A cross-folder conversation lookup is still outstanding. Its answer can
     /// add messages (and bodies) to what is on screen, so the reader waits for

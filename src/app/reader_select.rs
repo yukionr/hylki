@@ -12,7 +12,7 @@ use crate::ui::message_list::{DateBound, MessageListInput, QuickFilters};
 use crate::ui::message_view::MessageViewInput;
 use crate::worker::MailRequest;
 
-use super::conversation::{body_key, THREAD_BODY_WAIT};
+use super::conversation::body_key;
 use super::hand_off::HandOffFiles;
 use super::model::AppModel;
 use super::msg::AppMsg;
@@ -287,11 +287,7 @@ impl AppModel {
                     // Still assembling and still within the grace period: come
                     // back rather than paint a conversation that is about to be
                     // replaced. The re-queue is what makes the deadline fire.
-                    let unsettled = !self.thread_settled();
-                    let waiting = self
-                        .thread_opened_at
-                        .is_some_and(|opened| opened.elapsed() < THREAD_BODY_WAIT);
-                    if unsettled && waiting {
+                    if !self.thread_settled() && self.waiting_for_thread() {
                         self.queue_thread_render(&sender);
                         return;
                     }
