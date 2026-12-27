@@ -92,7 +92,6 @@ impl AppModel {
             reading_pane_action,
             sidebar_section,
         } = main_menu;
-        crate::ui::keymap::set_key_mode(prefs.single_key_shortcuts, prefs.gmail_keys);
         crate::worker::set_prefer_plain(prefs.prefer_plain);
         let launcher_badge = prefs.launcher_badge();
         let remember_sidebar = prefs.remember_sidebar;
@@ -102,13 +101,17 @@ impl AppModel {
         let show_accounts = prefs.show_accounts;
         let reader_override = config::load_reader_override();
         let plain_style = config::load_plain_style();
+        let row_actions = config::RowActions::from_prefs(&prefs);
         AppModel {
             workers: HashMap::new(),
+            worker_generation: 0,
             mid_searches: HashMap::new(),
             tag_scan: None,
             tag_scan_gen: 0,
             empty_ask: None,
             empty_ask_gen: 0,
+            old_mail: Default::default(),
+            mail_ages: prefs.mail_ages.clone(),
             demo_config: if demo_mode() && config.is_empty() {
                 demo_account_configs_saved()
             } else {
@@ -126,6 +129,7 @@ impl AppModel {
             morph_pending: None,
             self_sender: sender.input_sender().clone(),
             provisionals: HashMap::new(),
+            stand_ins: HashMap::new(),
             sent_files: HashMap::new(),
             draining_composers: Vec::new(),
             reader_split_top: {
@@ -215,6 +219,8 @@ impl AppModel {
                 b.add_css_class("flat");
                 b
             },
+            history_btn: super::read_history::history_button(sender),
+            read_history: Default::default(),
             reader_move_btn: {
                 let b = gtk::Button::from_icon_name("folder-symbolic");
                 b.set_tooltip_text(Some(i18n("Move To…").as_str()));
@@ -257,6 +263,8 @@ impl AppModel {
                 choice
             },
             popouts: HashMap::new(),
+            message_tabs: None,
+            message_tabs_on: prefs.message_tabs,
             sources_wanted: Vec::new(),
             current_thread: Vec::new(),
             listed_thread: Vec::new(),
@@ -291,6 +299,8 @@ impl AppModel {
             next_transfer: 0,
             next_local_id: u32::MAX - 1,
             file_raws: HashMap::new(),
+            mail_import: None,
+            imported_ids: Default::default(),
             file_lists: HashMap::new(),
             pending_saves: HashMap::new(),
             save_tokens: HashMap::new(),
@@ -362,8 +372,10 @@ impl AppModel {
             seen_counts: prefs.seen_counts,
             message_totals: prefs.message_totals,
             trash_junk_unread: prefs.trash_junk_unread,
+            trash_mark_read: prefs.trash_mark_read,
             compose_button: prefs.compose_button,
             refresh_bottom: prefs.refresh_bottom,
+            rail_hold_lists: prefs.rail_hold_lists,
             compose_button_action,
             unread_seen: std::cell::RefCell::new(config::load_unread_seen()),
             rail_fold: prefs.rail_fold,
@@ -422,6 +434,7 @@ impl AppModel {
             list_recipients: prefs.list_recipients.clone(),
             list_folded_days: prefs.list_folded_days.clone(),
             list_search_open: prefs.list_search_open,
+            list_recent_button: prefs.list_recent_button,
             contacts_search_open: prefs.contacts_search_open,
             contact_names: prefs.contact_names,
             reply_to_sender: prefs.reply_to_sender,
@@ -462,6 +475,7 @@ impl AppModel {
             showcase_confirm_delete: false,
             thread_cache_order: Vec::new(),
             thread_key: None,
+            thread_is_branch: false,
             threads_expanded: prefs.threads_expanded,
             thread_newest_first: prefs.thread_newest_first,
             fold_messages: prefs.fold_messages,
@@ -554,6 +568,7 @@ impl AppModel {
                 crate::cache::Cache::open().ok()
             },
             filter_run: None,
+            filter_run_id: 0,
             filter_moved: Default::default(),
             forwarded_log: config::ForwardedLog::load(),
             auto_forwards: Vec::new(),
@@ -576,12 +591,14 @@ impl AppModel {
             previewer_pictures: prefs.previewer_pictures,
             thread_expansion: prefs.thread_expansion,
             thread_row_newest: prefs.thread_row_newest,
+            thread_sort_replies: prefs.thread_sort_replies,
+            reply_times_load: Default::default(),
             thread_senders: prefs.thread_senders,
+            thread_tree: prefs.thread_tree,
             confirm_thread_delete: prefs.confirm_thread_delete,
             selection_from_cards: false,
             swipe_enabled: prefs.swipe_enabled,
-            hover_actions: prefs.hover_actions,
-            hover_action_buttons: config::HoverAction::from_keys(&prefs.hover_action_buttons),
+            row_actions,
             swipe_reversed: prefs.swipe_reversed,
             swipe_sensitivity: config::load_swipe_sensitivity(),
             compose_inline: prefs.compose_inline,

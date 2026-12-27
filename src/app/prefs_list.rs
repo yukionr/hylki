@@ -38,6 +38,11 @@ impl AppModel {
                         .emit(MessageListInput::SetSearchPinned(on));
                 }
             }
+            PrefOutput::SetListRecentButton(on) => {
+                if pref!(self.list_recent_button = on) {
+                    self.sync_focus_chrome();
+                }
+            }
             PrefOutput::SetContactNames(on) => {
                 if pref!(self.contact_names = on) {
                     self.read_contact_names(&sender);
@@ -139,12 +144,9 @@ impl AppModel {
             PrefOutput::SetCalendarsHidden(list) => {
                 self.calendar_page
                     .emit(crate::ui::calendar_page::CalendarInput::Hidden(list));
+                self.task_panel.emit(crate::ui::task_panel::TaskInput::HiddenChanged);
             }
-            PrefOutput::CalendarAccountsChanged => {
-                self.calendar_page
-                    .emit(crate::ui::calendar_page::CalendarInput::Reload);
-                self.task_panel.emit(crate::ui::task_panel::TaskInput::Reload);
-            }
+            PrefOutput::CalendarAccountsChanged => self.calendar_accounts_changed(),
             PrefOutput::ResetColumnWidths => {
                 if pref!(self.list_column_widths = Default::default()) {
                     self.message_list
@@ -159,17 +161,10 @@ impl AppModel {
                 }
             }
 
-            PrefOutput::SetHoverActions(on, actions) => {
-                if self.hover_actions != on || self.hover_action_buttons != actions {
-                    self.hover_actions = on;
-                    self.hover_action_buttons = actions.clone();
-                    self.save_settings();
+            PrefOutput::SetRowActions(actions) => {
+                if pref!(self.row_actions = actions.clone()) {
                     self.message_list
-                        .emit(MessageListInput::SetHoverActions(if on {
-                            actions
-                        } else {
-                            Vec::new()
-                        }));
+                        .emit(MessageListInput::SetRowActions(actions));
                 }
             }
 
@@ -187,6 +182,10 @@ impl AppModel {
                     self.message_list
                         .emit(MessageListInput::SetSwipeSensitivity(factor));
                 }
+            }
+
+            PrefOutput::SetTrashMarkRead(on) => {
+                pref!(self.trash_mark_read = on);
             }
             _ => unreachable!("not routed to on_prefs_list_pref"),
         }

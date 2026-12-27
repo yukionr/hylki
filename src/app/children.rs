@@ -254,9 +254,15 @@ fn contacts_page_output_msg(out: ContactsPageOutput) -> AppMsg {
         ContactsPageOutput::ComposeBcc(field) => AppMsg::ComposeBcc(field),
         ContactsPageOutput::ToggleSidebar => AppMsg::ToggleSidebar,
         ContactsPageOutput::SidebarButtonRest(w) => AppMsg::SidebarButtonRest(w),
-        ContactsPageOutput::SaveContact { book_uid, vcard } => {
-            AppMsg::SaveContact { book_uid, vcard }
-        }
+        ContactsPageOutput::SaveContact {
+            book_uid,
+            from,
+            vcard,
+        } => AppMsg::SaveContact {
+            book_uid,
+            from,
+            vcard,
+        },
         ContactsPageOutput::CreateContact { book_uid, vcard } => {
             AppMsg::CreateContact { book_uid, vcard }
         }
@@ -368,6 +374,7 @@ pub(super) fn sidebar_output_msg(out: SidebarOutput) -> AppMsg {
             name,
             path,
         },
+        SidebarOutput::PointerPicked => AppMsg::ReclaimListFocus,
         SidebarOutput::AccountFolded { id, folded } => AppMsg::AccountFolded { id, folded },
         SidebarOutput::ToggleCustomFolders(id) => AppMsg::ToggleCustomFolders(id),
         SidebarOutput::CollapsedChanged(collapsed) => AppMsg::SidebarCollapsed(collapsed),
@@ -482,7 +489,7 @@ impl Children {
                 boot.rail_now,
                 false,
                 start,
-                super::uri_queue::opening_view(),
+                super::uri_queue::opening_view(boot.prefs.contacts_enabled),
             ))
             .forward(sender.input_sender(), sidebar_output_msg);
         // The peek panel's rows: a second, always-expanded instance.

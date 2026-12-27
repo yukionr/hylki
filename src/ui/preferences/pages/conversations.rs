@@ -16,7 +16,9 @@ pub(in crate::ui::preferences) struct ConversationsPage {
     pub(in crate::ui::preferences) thread_newest_first_row: adw::SwitchRow,
     pub(in crate::ui::preferences) fold_messages_row: adw::ComboRow,
     pub(in crate::ui::preferences) thread_row_newest_row: adw::SwitchRow,
+    pub(in crate::ui::preferences) thread_sort_replies_row: adw::SwitchRow,
     pub(in crate::ui::preferences) thread_senders_row: adw::SwitchRow,
+    pub(in crate::ui::preferences) thread_tree_row: adw::SwitchRow,
     pub(in crate::ui::preferences) reply_position_row: adw::ComboRow,
     pub(in crate::ui::preferences) card_attachments_row: adw::SwitchRow,
     pub(in crate::ui::preferences) attached_messages_row: adw::SwitchRow,
@@ -60,6 +62,18 @@ impl ConversationsPage {
                         },
                     },
 
+                    // A reply tree needs rows to put the replies in (#820).
+                    #[name = "thread_tree_row"]
+                    adw::SwitchRow {
+                        // Kept current by update_view.
+                        set_sensitive: model.threading && model.thread_expansion,
+                        set_title: &i18n("Show replies as a tree"),
+                        set_subtitle: &i18n("In the one-line list, under the message each one answers."),
+                        connect_active_notify[sender] => move |row| {
+                            let _ = sender.output(PrefOutput::SetThreadTree(row.is_active()));
+                        },
+                    },
+
                     #[name = "thread_row_newest_row"]
                     adw::SwitchRow {
                         // Kept current by update_view.
@@ -68,6 +82,19 @@ impl ConversationsPage {
                         set_subtitle: &i18n("Off shows the last message that arrived."),
                         connect_active_notify[sender] => move |row| {
                             let _ = sender.output(PrefOutput::SetThreadRowNewest(row.is_active()));
+                        },
+                    },
+
+                    // Placed by a time the row would not show is out of
+                    // place, so it waits on the row above (#809).
+                    #[name = "thread_sort_replies_row"]
+                    adw::SwitchRow {
+                        // Kept current by update_view and the row above.
+                        set_sensitive: false,
+                        set_title: &i18n("Move conversations up when you reply"),
+                        set_subtitle: &i18n("Only when sorted newest first."),
+                        connect_active_notify[sender] => move |row| {
+                            let _ = sender.output(PrefOutput::SetThreadSortReplies(row.is_active()));
                         },
                     },
 
@@ -152,6 +179,15 @@ impl ConversationsPage {
                 },
             }
         }
+        // The row above answers straight to the app, so the page's model
+        // never hears of it: follow it here.
+        {
+            let follower = thread_sort_replies_row.clone();
+            let threading = threading_row.clone();
+            thread_row_newest_row.connect_active_notify(move |row| {
+                follower.set_sensitive(threading.is_active() && row.is_active());
+            });
+        }
         Self {
             page,
             threading_row,
@@ -160,7 +196,9 @@ impl ConversationsPage {
             thread_newest_first_row,
             fold_messages_row,
             thread_row_newest_row,
+            thread_sort_replies_row,
             thread_senders_row,
+            thread_tree_row,
             reply_position_row,
             card_attachments_row,
             attached_messages_row,
@@ -175,7 +213,11 @@ impl ConversationsPage {
         self.thread_expansion_row.set_sensitive(model.threading);
         self.threads_expanded_row
             .set_sensitive(model.threading && model.thread_expansion);
+        self.thread_tree_row
+            .set_sensitive(model.threading && model.thread_expansion);
         self.thread_row_newest_row.set_sensitive(model.threading);
+        self.thread_sort_replies_row
+            .set_sensitive(model.threading && self.thread_row_newest_row.is_active());
         self.thread_senders_row.set_sensitive(model.threading);
     }
 }

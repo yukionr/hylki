@@ -24,6 +24,7 @@ relm4::new_stateless_action!(ShortcutsAction, WindowActionGroup, "shortcuts");
 relm4::new_stateless_action!(PrintAction, WindowActionGroup, "print");
 relm4::new_stateless_action!(PrintPreviewAction, WindowActionGroup, "print-preview");
 relm4::new_stateless_action!(OpenFileAction, WindowActionGroup, "open-message-file");
+relm4::new_stateless_action!(ImportMailAction, WindowActionGroup, "import-mail");
 /// Store a setting the user changed and save the settings, if it really
 /// changed; says whether it did, so the caller can apply it.
 macro_rules! pref {
@@ -84,6 +85,7 @@ mod list_folds;
 mod list_header;
 mod list_names;
 mod list_sort;
+mod mail_import;
 mod mail_split;
 mod merge_send;
 mod message_files;
@@ -93,9 +95,12 @@ mod move_tag;
 mod msg;
 mod navigation;
 mod notifications;
+mod old_mail;
 mod outbox;
 mod outgoing;
 mod palette;
+mod palette_actions;
+mod palette_here;
 mod pending;
 mod phone;
 mod picker;
@@ -109,6 +114,7 @@ mod prefs_list;
 mod prefs_reader;
 mod prefs_sidebar;
 mod quote_selection;
+mod read_history;
 mod reader_select;
 mod reader_toolbar;
 mod reading_pane;
@@ -116,6 +122,7 @@ mod receipts;
 mod receipts_returned;
 mod release_notes;
 mod removal;
+mod reply_times;
 mod router;
 mod save_file;
 mod search;
@@ -144,6 +151,7 @@ mod text_search;
 mod theme;
 mod to_calendar;
 mod transfer;
+mod trash_read;
 mod tray;
 mod types;
 mod undo;
@@ -155,6 +163,7 @@ mod updates;
 mod uri_queue;
 mod view_flags;
 mod window;
+mod worker_events;
 mod worker_stop;
 mod workers;
 
@@ -162,9 +171,10 @@ pub(crate) use accounts::finish_keyring_writes;
 pub(crate) use attachments::carried_files;
 pub(crate) use model::AppModel;
 pub(crate) use msg::AppMsg;
+pub(crate) use old_mail::takes_an_age;
 pub(crate) use uri_queue::{
-    is_calendar_file, is_message_file, queue_attach_files, queue_calendar_file, queue_mailto,
-    queue_message_file, queue_mid, queue_start_view,
+    is_calendar_file, is_message_file, queue_attach_files, queue_calendar_file, queue_calendar_text,
+    queue_mailto, queue_message_file, queue_mid, queue_start_view,
 };
 
 use attachments::schedule_download_prune;
@@ -175,6 +185,7 @@ use crate::calendar::prefs::SidePanel;
 use contacts::start_contacts_sync;
 use diagnostics::start_heap_trim;
 use palette::palette_key;
+use read_history::HistoryStep;
 use theme::{apply_app_theme, follow_motion_setting};
 use window::{exit_now, install_window_actions, save_window_geometry};
 use workers::watch_system_events;
@@ -350,6 +361,14 @@ impl SimpleComponent for AppModel {
                             sender.input(AppMsg::SidePanelDismissed);
                         }
                     },
+                    // Floating, its shadow is its edge (see styles.css).
+                    connect_collapsed_notify => |split| {
+                        if split.is_collapsed() {
+                            split.add_css_class("floating");
+                        } else {
+                            split.remove_css_class("floating");
+                        }
+                    },
 
                     #[wrap(Some)]
                     #[name = "content_stack"]
@@ -359,9 +378,9 @@ impl SimpleComponent for AppModel {
                         // gallery's columns would hold the window wide
                         // while the mail is showing (#624).
                         set_hhomogeneous: false,
-                        // Swap the mail panes for the attachments gallery or
-                        // the contacts view, at once: no transition.
-                        #[watch]
+                        // Mail is the first page. The other pages are added
+                        // by init_gallery_page after the view is built.
+                        #[watch(skip_init)]
                         set_visible_child_name: if model.showing_gallery {
                             "gallery"
                         } else if model.showing_contacts {
@@ -447,10 +466,25 @@ impl SimpleComponent for AppModel {
                                     add_css_class: "focus-fade",
                                     gtk::Button {
                                         set_icon_name: "system-search-symbolic",
-                                        set_tooltip_text: Some(i18n("Search messages (Ctrl+F)").as_str()),
                                         add_css_class: "flat",
                                         connect_clicked[sender] => move |_| {
                                             sender.input(AppMsg::OpenListSearch);
+                                        },
+                                    },
+                                },
+                                // The messages read lately (#824): here,
+                                // unlike the toolbar's Go Back, it stays
+                                // with no message open. Off by default.
+                                #[name = "lh_recent"]
+                                pack_start = &gtk::Revealer {
+                                    set_transition_type: gtk::RevealerTransitionType::SlideRight,
+                                    set_transition_duration: FOCUS_ANIM_MS,
+                                    add_css_class: "focus-fade",
+                                    gtk::Button {
+                                        set_icon_name: "document-open-recent-symbolic",
+                                        add_css_class: "flat",
+                                        connect_clicked[sender] => move |_| {
+                                            sender.input(AppMsg::History(HistoryStep::ListMenu));
                                         },
                                     },
                                 },
@@ -582,9 +616,9 @@ impl SimpleComponent for AppModel {
                                     && model.side_panel_shown().is_none(),
                                 // Rightmost, beside the panel they open and
                                 // close (#715, #783), while the calendar is on.
+                                #[name = "tasks_btn"]
                                 pack_end = &gtk::ToggleButton {
                                     set_icon_name: "hylki-tasks-symbolic",
-                                    set_tooltip_text: Some(i18n("Task Panel (Ctrl+Shift+O)").as_str()),
                                     add_css_class: "flat",
                                     #[watch]
                                     set_visible: model.show_calendar && !model.phone.on,
@@ -592,9 +626,9 @@ impl SimpleComponent for AppModel {
                                     set_active: model.side_panel_shown() == Some(SidePanel::Tasks),
                                     connect_clicked[sender] => move |_| sender.input(AppMsg::ToggleTaskPanel),
                                 },
+                                #[name = "day_btn"]
                                 pack_end = &gtk::ToggleButton {
                                     set_icon_name: "x-office-calendar-symbolic",
-                                    set_tooltip_text: Some(i18n("Day Panel (Ctrl+Shift+D)").as_str()),
                                     add_css_class: "flat",
                                     #[watch]
                                     set_visible: model.show_calendar && !model.phone.on,
@@ -801,7 +835,6 @@ impl SimpleComponent for AppModel {
                                     add_css_class: "focus-fade",
                                     gtk::Button {
                                         set_icon_name: "printer-symbolic",
-                                        set_tooltip_text: Some(i18n("Print Preview (Ctrl+Shift+P)").as_str()),
                                         add_css_class: "flat",
                                         #[watch]
                                         set_visible: model.toolbar_visible(config::ToolbarItem::Print),
@@ -821,7 +854,6 @@ impl SimpleComponent for AppModel {
                                     add_css_class: "focus-fade",
                                     gtk::Button {
                                         set_icon_name: "loupe-with-arrow-symbolic",
-                                        set_tooltip_text: Some(i18n("Find in message (Ctrl+F)").as_str()),
                                         add_css_class: "flat",
                                         // Greyed out, not hidden, with no message
                                         // open: the toolbar must not shift.
@@ -982,6 +1014,9 @@ impl SimpleComponent for AppModel {
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let boot = Boot::read(&root);
+        // Before the menus and tooltips that name the keys.
+        crate::ui::keymap::set_key_mode(boot.prefs.single_key_shortcuts, boot.prefs.gmail_keys);
+        crate::ui::keymap::set_key_changes(boot.prefs.key_changes.clone());
         let children = Children::launch(&boot, &sender);
         let main_menu = build_main_menu(
             boot.prefs.show_accounts,
@@ -1024,6 +1059,7 @@ impl SimpleComponent for AppModel {
         );
         let _ = model.side_panel_stack.set(panels);
         let widgets = view_output!();
+        keymap::name_keys(&widgets);
         let _ = model.reader_header.set(widgets.reader_header.clone());
         model.mail_split.wire(widgets.mail_split.clone(), &sender);
         let _ = model.toasts.set(widgets.toasts.clone());
@@ -1090,6 +1126,7 @@ impl SimpleComponent for AppModel {
 
         model.start_outbox_clocks(&sender);
         model.start_update_checks(&sender);
+        model.start_old_mail(&sender);
         ComponentParts { model, widgets }
     }
 
@@ -1098,5 +1135,6 @@ impl SimpleComponent for AppModel {
         self.sync_sidebar_menu_item();
         self.sync_side_panel();
         self.sync_phone_chrome();
+        self.sync_history_buttons();
     }
 }

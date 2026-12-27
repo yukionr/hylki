@@ -4,6 +4,7 @@
 use super::v6::{self, Store};
 use super::{run, Gpg, Run};
 use crate::i18n::i18n;
+use crate::mail::passphrase::SecretKey;
 
 /// A key id or fingerprint in readable groups: its key id, four hex digits
 /// at a time. A v4 key id is a fingerprint's last sixteen digits, a v6 one
@@ -100,7 +101,7 @@ pub(crate) enum KeyValidity {
 }
 
 impl KeyValidity {
-    fn from_colon(c: &str) -> KeyValidity {
+    pub(super) fn from_colon(c: &str) -> KeyValidity {
         match c.chars().next() {
             Some('r') => KeyValidity::Revoked,
             Some('e') => KeyValidity::Expired,
@@ -159,6 +160,11 @@ pub(crate) struct KeyInfo {
     pub(crate) expires: Option<i64>,
     pub(crate) validity: KeyValidity,
     pub(super) disabled: bool,
+    /// The OpenPGP version: 4, or 6 (RFC 9580), 5 for gpg's LibrePGP keys.
+    pub(crate) version: u8,
+    /// The algorithms of the primary key and of the subkeys still in use,
+    /// each once, the primary's first ("Ed25519", "X25519").
+    pub(crate) algorithms: Vec<String>,
 }
 
 impl KeyInfo {
@@ -177,6 +183,7 @@ impl KeyInfo {
         created: i64,
         expires: Option<i64>,
         validity: KeyValidity,
+        (version, algorithms): (u8, Vec<String>),
     ) -> KeyInfo {
         KeyInfo {
             fingerprint,
@@ -192,6 +199,32 @@ impl KeyInfo {
             expires,
             validity,
             disabled: false,
+            version,
+            algorithms,
+        }
+    }
+
+    /// How far one of its user ids is trusted, for the details dialog.
+    pub(super) fn uid_validity(&self, uid: &str) -> KeyValidity {
+        match self.validity {
+            KeyValidity::Revoked | KeyValidity::Expired => self.validity,
+            KeyValidity::Ultimate => KeyValidity::Ultimate,
+            _ if self.vouched_uids.iter().any(|u| u == uid) => KeyValidity::Full,
+            _ => KeyValidity::Unknown,
+        }
+    }
+
+    /// "OpenPGP v6 · Ed25519, X25519": what a key is, where the user picks
+    /// between keys for one address (#759).
+    pub(crate) fn kind_label(&self) -> String {
+        let version = crate::i18n::i18n_f(
+            "OpenPGP v{version}",
+            &[("version", &self.version.to_string())],
+        );
+        if self.algorithms.is_empty() {
+            version
+        } else {
+            format!("{version} · {}", self.algorithms.join(", "))
         }
     }
 
@@ -360,12 +393,22 @@ pub(super) fn parse_colons(text: &str, secret: bool) -> Vec<KeyInfo> {
                         .filter(|e: &i64| *e > 0),
                     validity: KeyValidity::from_colon(f.get(1).copied().unwrap_or("")),
                     disabled: caps.contains('D'),
+                    version: 4,
+                    algorithms: vec![super::details::gpg_algorithm(
+                        f.get(3).copied().unwrap_or(""),
+                        f.get(2).copied().unwrap_or(""),
+                        f.get(16).copied().unwrap_or(""),
+                    )]
+                    .into_iter()
+                    .filter(|a| !a.is_empty())
+                    .collect(),
                 });
                 expect_fpr = true;
             }
             Some("fpr") if expect_fpr => {
                 if let Some(k) = keys.last_mut() {
                     k.fingerprint = f.get(9).copied().unwrap_or("").to_string();
+                    k.version = super::details::gpg_version(&k.fingerprint);
                 }
                 expect_fpr = false;
             }
@@ -392,6 +435,14 @@ pub(super) fn parse_colons(text: &str, secret: bool) -> Vec<KeyInfo> {
                     if !expired {
                         k.can_encrypt |= caps.contains('e');
                         k.can_sign |= caps.contains('s');
+                        let algo = super::details::gpg_algorithm(
+                            f.get(3).copied().unwrap_or(""),
+                            f.get(2).copied().unwrap_or(""),
+                            f.get(16).copied().unwrap_or(""),
+                        );
+                        if !algo.is_empty() && !k.algorithms.contains(&algo) {
+                            k.algorithms.push(algo);
+                        }
                     }
                 }
                 expect_fpr = false;
@@ -522,11 +573,25 @@ pub(crate) fn import_keys(gpg: &Gpg, bytes: &[u8]) -> Result<ImportSummary, Stri
     let out = import_run(gpg, bytes, None);
     let s = import_summary(&out);
     if s.fingerprints.is_empty() {
-        return Err(out
-            .detail
+        return Err(import_failure(&out.said)
+            .or(out.detail)
             .unwrap_or_else(|| i18n("No key was found in that file.")));
     }
     Ok(s)
+}
+
+/// Why gpg imported nothing: the first thing it said that is not a note
+/// or a count. What follows the cause only repeats it ("import from
+/// '[stdin]' failed: No public key" after "no writable keyring found").
+pub(super) fn import_failure(said: &[String]) -> Option<String> {
+    said.iter()
+        .find(|l| {
+            !super::is_tally(l)
+                && !l.ends_with(" created")
+                && !l.starts_with("WARNING")
+                && !l.starts_with("Note")
+        })
+        .cloned()
 }
 
 /// An import as gpg reports it: keys gpg can hold go to gpg, the others
@@ -763,6 +828,34 @@ pub(crate) fn secret_key_by_fingerprint(gpg: &Gpg, fpr: &str) -> Option<KeyInfo>
     list_keys(gpg, true)
         .into_iter()
         .find(|k| k.fingerprint.eq_ignore_ascii_case(fpr) && k.usable() && k.can_sign)
+}
+
+/// The user's own key that `id` (a key id or a fingerprint) is of, or is a
+/// subkey of, as the passphrase window names it.
+pub(super) fn secret_key(gpg: &Gpg, id: &str) -> Option<SecretKey> {
+    let args = [
+        "--with-colons",
+        "--with-fingerprint",
+        "--fixed-list-mode",
+        "--list-secret-keys",
+        id,
+    ];
+    let out = run(gpg, &args, b"", None);
+    let text = String::from_utf8_lossy(&out.stdout);
+    let key = parse_colons(&text, true).into_iter().next()?;
+    Some(SecretKey {
+        name: key.primary_uid().to_string(),
+        issuer: None,
+        on_card: text.lines().any(on_card),
+        fingerprint: key.fingerprint,
+    })
+}
+
+/// Whether a `sec` or `ssb` record has a card's serial number, where a key
+/// on this computer has "+" and a missing one "#" (doc/DETAILS, field 15).
+fn on_card(record: &str) -> bool {
+    let mut f = record.split(':');
+    matches!(f.next(), Some("sec" | "ssb")) && f.nth(13).is_some_and(|serial| serial.len() > 1)
 }
 
 #[cfg(test)]

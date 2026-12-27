@@ -18,12 +18,16 @@ mod bodies;
 mod draft_copies;
 mod flags;
 mod gallery;
+mod gallery_versions;
 mod local_copies;
 mod messages;
 mod offline;
+mod old_mail;
 mod open;
+mod owners;
 mod outbox;
 mod pgp_peers;
+mod reply_times;
 mod schema;
 mod sent_copies;
 mod smart;
@@ -36,6 +40,7 @@ pub(crate) use assistant::{MailScope, ScopedFolder};
 pub(crate) use gallery::*;
 pub(crate) use local_copies::CopyKey;
 pub(crate) use messages::*;
+pub(crate) use offline::pop3_accounts;
 pub(crate) use smart::TagMarks;
 pub(crate) use text_index::body_text;
 
@@ -46,6 +51,10 @@ use schema::*;
 mod at_rest_tests;
 #[cfg(test)]
 mod gallery_tests;
+#[cfg(test)]
+mod gallery_versions_tests;
+#[cfg(test)]
+mod owners_tests;
 #[cfg(test)]
 mod schema_tests;
 #[cfg(test)]

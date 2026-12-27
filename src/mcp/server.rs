@@ -34,6 +34,8 @@ pub(super) struct Shared {
     /// The enabled accounts, read at each call: one added or removed while
     /// an assistant is connected shows at once.
     pub(super) accounts: fn() -> Vec<KnownAccount>,
+    /// Where the files an assistant asks for are saved.
+    pub(super) saves: fn() -> Option<PathBuf>,
 }
 
 /// The accounts as the app has them in its accounts file.
@@ -176,6 +178,7 @@ impl Server {
             policy,
             memo: Default::default(),
             accounts: accounts_on_file,
+            saves: super::saved::folder,
         });
         let (stop, stopped) = tokio::sync::oneshot::channel();
         let thread = std::thread::Builder::new()
@@ -326,7 +329,11 @@ mod tests {
         let first = bind(&path).expect("binds where nothing is");
         let mode = |p: &std::path::Path| std::fs::metadata(p).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode(&path), 0o600);
-        assert_eq!(mode(path.parent().unwrap()), 0o700);
+        // `bind` leaves the directory's mode to Flatpak inside a sandbox,
+        // where these tests also run (in the GNOME SDK).
+        if std::env::var_os("FLATPAK_ID").is_none() {
+            assert_eq!(mode(path.parent().unwrap()), 0o700);
+        }
         // Something answers there: it is left alone.
         let e = bind(&path).unwrap_err();
         assert!(e.contains("already listening"), "{e}");

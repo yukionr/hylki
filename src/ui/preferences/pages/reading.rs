@@ -11,6 +11,7 @@ use crate::i18n::i18n;
 pub(in crate::ui::preferences) struct ReadingPage {
     pub(in crate::ui::preferences) page: adw::PreferencesPage,
     pub(in crate::ui::preferences) read_mark_row: adw::ComboRow,
+    pub(in crate::ui::preferences) trash_mark_read_row: adw::SwitchRow,
     pub(in crate::ui::preferences) message_theme_row: adw::ComboRow,
     pub(in crate::ui::preferences) theme_switch_row: adw::SwitchRow,
     pub(in crate::ui::preferences) account_chip_row: adw::SwitchRow,
@@ -25,6 +26,7 @@ pub(in crate::ui::preferences) struct ReadingPage {
     pub(in crate::ui::preferences) plain_font_row: adw::ActionRow,
     pub(in crate::ui::preferences) plain_font_button: gtk::FontDialogButton,
     pub(in crate::ui::preferences) single_message_card_row: adw::SwitchRow,
+    pub(in crate::ui::preferences) message_tabs_row: adw::SwitchRow,
     pub(in crate::ui::preferences) always_show_recipients_row: adw::SwitchRow,
     pub(in crate::ui::preferences) pgp_labels_row: adw::SwitchRow,
     pub(in crate::ui::preferences) find_place_row: adw::ComboRow,
@@ -52,10 +54,17 @@ impl ReadingPage {
                         },
                     },
 
+                    #[name = "trash_mark_read_row"]
+                    adw::SwitchRow {
+                        set_title: &i18n("Mark as read when moved to Trash"),
+                        connect_active_notify[sender] => move |row| {
+                            let _ = sender.output(PrefOutput::SetTrashMarkRead(row.is_active()));
+                        },
+                    },
+
                     #[name = "reader_zoom_row"]
                     adw::ComboRow {
                         set_title: &i18n("Default zoom"),
-                        set_subtitle: &i18n("Ctrl+0 returns to the default."),
                         connect_selected_notify[sender] => move |row| {
                             sender.input(PrefInput::ChangeReaderZoom(row.selected()));
                         },
@@ -75,6 +84,15 @@ impl ReadingPage {
                         set_subtitle: &i18n("Off fills the pane edge to edge."),
                         connect_active_notify[sender] => move |row| {
                             let _ = sender.output(PrefOutput::SetSingleMessageCard(row.is_active()));
+                        },
+                    },
+
+                    #[name = "message_tabs_row"]
+                    adw::SwitchRow {
+                        set_title: &i18n("Open messages in one window"),
+                        set_subtitle: &i18n("A sidebar switches between them. Off opens a window for each."),
+                        connect_active_notify[sender] => move |row| {
+                            let _ = sender.output(PrefOutput::SetMessageTabs(row.is_active()));
                         },
                     },
 
@@ -283,6 +301,7 @@ impl ReadingPage {
         Self {
             page,
             read_mark_row,
+            trash_mark_read_row,
             message_theme_row,
             theme_switch_row,
             account_chip_row,
@@ -297,6 +316,7 @@ impl ReadingPage {
             plain_font_row,
             plain_font_button,
             single_message_card_row,
+            message_tabs_row,
             always_show_recipients_row,
             pgp_labels_row,
             find_place_row,

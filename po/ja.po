@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hylki\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/hylki/issues\n"
-"PO-Revision-Date: 2026-12-11 18:57+0000\n"
+"PO-Revision-Date: 2026-12-24 19:40+0000\n"
 "Last-Translator: inryoku <317369492+yukionr@users.noreply.github.com>\n"
 "Language-Team: Japanese\n"
 "Language: ja\n"
@@ -204,6 +204,9 @@ msgstr "添付ファイルの一覧を取得しました"
 msgid "Read an attachment"
 msgstr "添付ファイルを読み取りました"
 
+msgid "Saved an attachment"
+msgstr "添付ファイルを保存しました"
+
 msgid "Looked up contacts"
 msgstr "連絡先を検索しました"
 
@@ -274,6 +277,9 @@ msgstr "レイアウト"
 msgid "Open Message File…"
 msgstr "メッセージファイルを開く…"
 
+msgid "Import Mail…"
+msgstr "メールをインポート…"
+
 msgid "Print Preview…"
 msgstr "印刷プレビュー…"
 
@@ -305,7 +311,7 @@ msgid "Day Panel"
 msgstr "日別パネル"
 
 msgid "Task Panel"
-msgstr ""
+msgstr "タスクパネル"
 
 msgid "Focus Mode"
 msgstr "集中モード"
@@ -394,6 +400,9 @@ msgstr "ファイルに保存…"
 msgid "More"
 msgstr "その他"
 
+msgid "Import…"
+msgstr "インポート…"
+
 msgid "Copy To…"
 msgstr "コピー先…"
 
@@ -454,11 +463,11 @@ msgstr "個人用"
 msgid "There is no data folder to keep calendars in."
 msgstr "カレンダーを保存するデータフォルダーがありません。"
 
+msgid "Google did not take the color ({e})"
+msgstr ""
+
 msgid "Subscriptions need Evolution Data Server, which is not available."
 msgstr "購読にはEvolution Data Serverが必要ですが、利用できません。"
-
-msgid "The file holds no events."
-msgstr "ファイルに予定が含まれていません。"
 
 msgid "A group needs a name."
 msgstr "グループ名を入力してください。"
@@ -585,6 +594,99 @@ msgstr "国"
 msgid "Hylki Address Book"
 msgstr "Hylkiのアドレス帳"
 
+msgid "Enter the password to sign in."
+msgstr "ログインするにはパスワードを入力してください。"
+
+msgid "The system keyring did not answer."
+msgstr ""
+
+msgid ""
+"GNOME Online Accounts could not sign in. Check the account in GNOME Settings."
+msgstr ""
+
+msgid "No address books were found at this address."
+msgstr ""
+
+msgid "The server did not take it."
+msgstr ""
+
+msgid "This account does not let Hylki use its contacts."
+msgstr ""
+
+msgid "The contact was saved, but Microsoft 365 did not take its photo."
+msgstr ""
+
+msgid "The server is not available right now."
+msgstr ""
+
+#. Changing all the while on the server: the next round tries again.
+msgid "It was changed somewhere else."
+msgstr ""
+
+msgid "It is not on the server any more."
+msgstr ""
+
+msgid "The server did not accept the user name or password."
+msgstr "ユーザー名またはパスワードがサーバーに拒否されました。"
+
+msgid "The server sent Hylki on to {address}, which is not secure."
+msgstr ""
+
+msgid "The server did not accept the sign-in of GNOME Online Accounts."
+msgstr ""
+
+msgid "The server redirects without end."
+msgstr ""
+
+msgid "The server’s certificate could not be verified."
+msgstr "サーバーの証明書を検証できませんでした。"
+
+msgid "Could not connect to {server}."
+msgstr ""
+
+msgid "The server answered {status}: {message}"
+msgstr ""
+
+msgid "The server answered {status}."
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "It was changed somewhere else, so it was kept."
+msgstr ""
+
+msgid "It was changed somewhere else too, so both versions were kept."
+msgstr ""
+
+msgid ""
+"{name} could not be saved on the server and is now in the Hylki Address "
+"Book. {reason}"
+msgstr ""
+
+msgid ""
+"{name} was never sent to its server and is now in the Hylki Address Book."
+msgstr ""
+
+msgid "This contact is no longer in the address book."
+msgstr ""
+
+msgid ""
+"Microsoft 365 does not let a contact’s photo be removed, so it was kept."
+msgstr ""
+
+msgid "{name}: It was changed somewhere else too, so both versions were kept."
+msgstr ""
+
+msgid "This address book is no longer there."
+msgstr ""
+
+msgid "This address book cannot be changed."
+msgstr ""
+
+msgid "The change is kept here until {account} can sign in. {reason}"
+msgstr ""
+
 msgid "On This Computer"
 msgstr "このコンピューター"
 
@@ -599,15 +701,6 @@ msgstr "「{text}」はサーバーのアドレスではありません。"
 
 msgid "The address must start with https:// or http://."
 msgstr "アドレスは https:// または http:// で始まる必要があります。"
-
-msgid "Enter the password to sign in."
-msgstr "ログインするにはパスワードを入力してください。"
-
-msgid "The server did not accept the user name or password."
-msgstr "ユーザー名またはパスワードがサーバーに拒否されました。"
-
-msgid "The server’s certificate could not be verified."
-msgstr "サーバーの証明書を検証できませんでした。"
 
 msgid "The server’s certificate could not be verified: {error}"
 msgstr "サーバーの証明書を検証できませんでした: {error}"
@@ -824,6 +917,15 @@ msgstr ""
 
 msgid "The forward of filter {rule} is waiting in the Outbox"
 msgstr "フィルター「{rule}」による転送は送信トレイで待機中です"
+
+msgid "Select the messages to apply filters to."
+msgstr ""
+
+msgid "Filters cannot be applied in this folder."
+msgstr ""
+
+msgid "Filters are still being applied."
+msgstr ""
 
 msgid "No filters to apply here yet"
 msgstr "ここに適用できるフィルターはまだありません"
@@ -1062,6 +1164,35 @@ msgstr "招待を仮承諾すると返信しました。"
 msgid "Your answer has been sent: declined."
 msgstr "招待を辞退すると返信しました。"
 
+msgid "Search messages (Ctrl+F)"
+msgstr "メッセージを検索（Ctrl+F）"
+
+msgid "Search Messages"
+msgstr "メッセージを検索"
+
+msgid "Recently Read (Ctrl+H)"
+msgstr "最近読んだメッセージ（Ctrl+H）"
+
+msgid "Recently Read"
+msgstr "最近読んだメッセージ"
+
+msgid "Find in message (Ctrl+F)"
+msgstr "メッセージ内を検索（Ctrl+F）"
+
+msgid "Find in Message"
+msgstr "メッセージ内を検索"
+
+#. The preview, not the print dialog: it shows what will come
+#. out and prints from there (#359).
+msgid "Print Preview (Ctrl+Shift+P)"
+msgstr "印刷プレビュー（Ctrl+Shift+P）"
+
+msgid "Task Panel (Ctrl+Shift+O)"
+msgstr "タスクパネル（Ctrl+Shift+O）"
+
+msgid "Day Panel (Ctrl+Shift+D)"
+msgstr "日別パネル（Ctrl+Shift+D）"
+
 msgid "Retry"
 msgstr "再試行"
 
@@ -1173,6 +1304,58 @@ msgstr "並べ替え"
 msgid "New Message from Template…"
 msgstr "テンプレートから新規メッセージを作成…"
 
+msgid ""
+"No account here takes imported mail. Add On This Computer in Settings → "
+"Accounts."
+msgstr ""
+"メールをインポートできるアカウントがありません。「設定」→「アカウント」で「こ"
+"のコンピューター」を追加してください。"
+
+msgid "That mail is already there"
+msgstr "このメールはすでにインポートされています"
+
+msgid "Imported one message"
+msgid_plural "Imported {n} messages"
+msgstr[0] "メッセージを {n} 件インポートしました"
+
+msgid "Imported one message, {held} already there"
+msgid_plural "Imported {n} messages, {held} already there"
+msgstr[0] ""
+"メッセージを {n} 件インポートしました（ほかに {held} 件はインポート済み）"
+
+msgid "Inbox"
+msgstr "受信トレイ"
+
+msgid "Mail Is Being Imported"
+msgstr "メールのインポート中"
+
+msgid ""
+"{done} of {total} messages are done. What is imported already stays if you "
+"stop."
+msgstr ""
+"全 {total} 件中 {done} 件を処理しました。中止しても、インポート済みのメールは"
+"残ります。"
+
+msgid "Keep Importing"
+msgstr "インポートを続ける"
+
+msgid "Stop Import"
+msgstr "インポートを中止"
+
+msgid "Importing {n} messages to {account}…"
+msgstr "{account} にメッセージを {n} 件インポート中…"
+
+msgid "Importing {done} of {total} messages…"
+msgstr "メッセージをインポート中… {done} / {total} 通"
+
+msgid "One message could not be imported to {account}: {error}"
+msgid_plural "{n} messages could not be imported to {account}: {error}"
+msgstr[0] ""
+"{account} にメッセージを {n} 件インポートできませんでした（{error}）"
+
+msgid "the connection to the server was restarted"
+msgstr "サーバーに再接続しました"
+
 msgid "Sending {n} message…"
 msgid_plural "Sending {n} messages…"
 msgstr[0] "{n} 件のメッセージを送信中…"
@@ -1218,7 +1401,6 @@ msgstr "{file} を開いています…"
 msgid "Could not open {file}: {e}"
 msgstr "{file} を開けませんでした: {e}"
 
-#. Rightmost, beside the window controls, as in the main window.
 msgid "Actions"
 msgstr "操作"
 
@@ -1229,86 +1411,90 @@ msgid "Copying one message to On This Computer…"
 msgid_plural "Copying {n} messages to On This Computer…"
 msgstr[0] "{n} 件のメッセージを「このコンピューター」にコピー中…"
 
+msgid "Old messages will stay in this folder."
+msgstr "古いメッセージはこのフォルダーに残ります。"
+
+msgid "Turn Off"
+msgstr "オフにする"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Move to Trash"
+msgstr "ごみ箱に移動"
+
+msgid "Days"
+msgstr "日"
+
+msgid "Weeks"
+msgstr "週"
+
+msgid "Months"
+msgstr "か月"
+
+msgid "Years"
+msgstr "年"
+
+msgid "Counting messages…"
+msgstr "メッセージを集計中…"
+
+msgid "No messages are that old yet."
+msgstr "指定した期間を過ぎたメッセージはまだありません。"
+
+msgid "{count} message will be moved now."
+msgid_plural "{count} messages will be moved now."
+msgstr[0] "今すぐ {count} 件のメッセージをごみ箱に移動します。"
+
+msgid "The messages could not be counted."
+msgstr "メッセージを集計できませんでした。"
+
+msgid "No {v1} folder available"
+msgstr "{v1}フォルダーが見つかりません"
+
+msgid ""
+"Messages in “{name}” older than this move to Trash. Starred messages stay."
+msgstr ""
+"「{name}」で指定した期間を過ぎたメッセージをごみ箱に移動します。スター付きの"
+"メッセージは残ります。"
+
+msgid "On Gmail they lose their other labels too."
+msgstr "Gmail では、ほかのラベルも外れます。"
+
+msgid "Delete Old Messages"
+msgstr "古いメッセージを削除"
+
+msgid "Delete automatically"
+msgstr "自動的に削除する"
+
+msgid "Keeps checking this folder for old messages"
+msgstr "このフォルダーに古いメッセージがないか定期的に確認します。"
+
+msgid "The old messages could not be moved now. They will be at a later check."
+msgstr "古いメッセージを今すぐ移動できませんでした。次回の確認時に移動します。"
+
+msgid "The old messages could not be moved."
+msgstr "古いメッセージを移動できませんでした。"
+
+msgid "This message is encrypted. Edit it to read it."
+msgstr "このメッセージは暗号化されています。読むには編集画面を開いてください。"
+
+msgid "Could not decrypt the message: {e}"
+msgstr "メッセージを復号できませんでした：{e}"
+
 msgid "Sending message…"
 msgstr "メッセージを送信中…"
 
 msgid "Sending “{subject}”…"
 msgstr "「{subject}」を送信中…"
 
-msgid "Move around"
-msgstr "移動"
-
-msgid "Next message"
-msgstr "次のメッセージ"
-
-msgid "Previous message"
-msgstr "前のメッセージ"
-
-msgid "Open the selected message"
-msgstr "選択したメッセージを開く"
-
-msgid "Back to the message list"
-msgstr "メッセージ一覧に戻る"
-
 msgid "Open or fold a conversation in the list"
 msgstr "一覧でスレッドを展開・折りたたみ"
-
-msgid "Next message in the conversation"
-msgstr "スレッド内の次のメッセージ"
-
-msgid "Previous message in the conversation"
-msgstr "スレッド内の前のメッセージ"
-
-msgid "Search"
-msgstr "検索"
-
-msgid "Act on a message"
-msgstr "メッセージの操作"
-
-msgid "Reply to all"
-msgstr "全員に返信"
-
-msgid "Delete permanently, without going to Trash"
-msgstr "ごみ箱を経由せず完全に削除"
-
-msgid "Mark as spam"
-msgstr "迷惑メールにする"
-
-msgid "Star or remove star"
-msgstr "スターを付ける・外す"
-
-msgid "Mark as read or unread"
-msgstr "既読・未読を切り替え"
-
-msgid "Select this row (for a bulk action)"
-msgstr "この行を選択（一括操作用）"
 
 msgid "Add or remove a tag (the first nine, in Settings order)"
 msgstr "タグを付ける・外す（「設定」での並び順で先頭の9個）"
 
 msgid "Remove every tag"
 msgstr "すべてのタグを外す"
-
-msgid "Show the plain text or the formatted text"
-msgstr "プレーンテキスト表示と書式付き表示を切り替え"
-
-msgid "Load remote content"
-msgstr "リモートコンテンツを読み込む"
-
-msgid "Print the message you are reading"
-msgstr "表示中のメッセージを印刷"
-
-msgid "Preview before printing"
-msgstr "印刷プレビューを表示"
-
-msgid "Writing"
-msgstr "メッセージの作成"
-
-msgid "Compose"
-msgstr "作成"
-
-msgid "New message from a template"
-msgstr "テンプレートから新規メッセージを作成"
 
 msgid "Send the message you are writing"
 msgstr "作成中のメッセージを送信"
@@ -1331,8 +1517,20 @@ msgstr "新しい段落を挿入（既定ではEnterキーで改行。「設定�
 msgid "Bold, italic, underline"
 msgstr "太字・斜体・下線"
 
-msgid "Attachments"
-msgstr "添付ファイル"
+msgid "Undo the last action, or the last edit while you are writing"
+msgstr "直前の操作を元に戻す（メッセージ作成中は直前の編集を元に戻す）"
+
+msgid "Redo it (Ctrl+Y does the same while you are writing)"
+msgstr ""
+
+msgid "Search the Settings window, when it is open"
+msgstr "開いている設定ウィンドウ内を検索"
+
+msgid "Close the window (background sync keeps running)"
+msgstr "ウィンドウを閉じる（バックグラウンド同期は継続）"
+
+msgid "Quit Hylki entirely"
+msgstr "Hylkiを完全に終了"
 
 msgid "Preview the highlighted attachment"
 msgstr "選択中の添付ファイルをプレビュー"
@@ -1345,83 +1543,6 @@ msgstr "ギャラリーのプレビューで前後の項目へ移動"
 
 msgid "Close the gallery’s preview"
 msgstr "ギャラリーのプレビューを閉じる"
-
-msgid "Everything else"
-msgstr "その他の操作"
-
-msgid "Undo the last action, or the last edit while you are writing"
-msgstr "直前の操作を元に戻す（メッセージ作成中は直前の編集を元に戻す）"
-
-msgid "Redo it (Ctrl+Y does the same)"
-msgstr "やり直す（Ctrl+Yでも可）"
-
-msgid "Show the status bar (also: long-press Refresh)"
-msgstr "ステータスバーを表示（「更新」の長押しでも可）"
-
-msgid "Show or hide the accounts in the sidebar"
-msgstr "サイドバーのアカウントの表示を切り替え"
-
-msgid "Check for new mail"
-msgstr "新着メールを確認"
-
-msgid "Collapse or expand the sidebar"
-msgstr "サイドバーを折りたたむ・展開する"
-
-msgid "Turn Focus Mode on or off"
-msgstr "集中モードを切り替え"
-
-msgid "Turn fullscreen on or off"
-msgstr "全画面表示を切り替え"
-
-msgid "Reading pane right of the list, below it, or off"
-msgstr "閲覧ペインの位置を一覧の右・下・非表示の順に切り替え"
-
-msgid "Zoom the message in or out"
-msgstr "メッセージを拡大・縮小"
-
-msgid "Reset the message zoom"
-msgstr "メッセージのズームをリセット"
-
-msgid "Open a message or mbox file"
-msgstr "メッセージファイルまたはmboxファイルを開く"
-
-msgid "Search the Settings window, when it is open"
-msgstr "開いている設定ウィンドウ内を検索"
-
-msgid "Show the console (when Console mode is on in Settings)"
-msgstr "コンソールを表示（設定でコンソールモードがオンの場合）"
-
-msgid "Close the window (background sync keeps running)"
-msgstr "ウィンドウを閉じる（バックグラウンド同期は継続）"
-
-msgid "Quit Hylki entirely"
-msgstr "Hylkiを完全に終了"
-
-msgid "Command palette: search actions, folders and tags"
-msgstr "コマンドパレットで操作・フォルダー・タグを検索"
-
-msgid "Command palette, actions only"
-msgstr "コマンドパレットで操作のみを検索"
-
-msgid "This list"
-msgstr "この一覧を表示"
-
-msgid ""
-"Move down or up the list without opening; while reading, open the next or "
-"previous conversation"
-msgstr "一覧で項目を開かずに上下に移動。閲覧中は次または前のスレッドを開く"
-
-msgid "Open the message the cursor is on"
-msgstr "カーソル位置のメッセージを開く"
-
-msgid "Close the conversation, back to the list"
-msgstr "スレッドを閉じて一覧に戻る"
-
-msgid "Next or previous message in the conversation"
-msgstr "スレッド内の次または前のメッセージに移動"
-
-msgid "Expand or collapse every message of the conversation"
-msgstr "スレッド内のすべてのメッセージを展開・折りたたみ"
 
 msgid "Go to Inbox"
 msgstr "受信トレイを開く"
@@ -1441,27 +1562,6 @@ msgstr "アーカイブを開く"
 msgid "Go to Contacts"
 msgstr "連絡先を開く"
 
-msgid "Archive the conversation"
-msgstr "スレッドをアーカイブ"
-
-msgid "Archive the conversation and open the older one"
-msgstr "スレッドをアーカイブして1つ古いスレッドを開く"
-
-msgid "Archive the conversation and open the newer one"
-msgstr "スレッドをアーカイブして1つ新しいスレッドを開く"
-
-msgid "Mark the conversation as read"
-msgstr "スレッドを既読にする"
-
-msgid "Mark the conversation as unread and close it"
-msgstr "スレッドを未読にして閉じる"
-
-msgid "Mark as unread from this message on and close it"
-msgstr "このメッセージ以降を未読にしてスレッドを閉じる"
-
-msgid "Select this row without opening it"
-msgstr "この行を開かずに選択"
-
 msgid "Select every row, or none"
 msgstr "すべての行を選択・選択解除"
 
@@ -1471,29 +1571,14 @@ msgstr "既読または未読のスレッドを選択"
 msgid "Select the starred or the unstarred conversations"
 msgstr "スター付きまたはスターなしのスレッドを選択"
 
-msgid "Move to a folder"
-msgstr "フォルダーに移動"
-
-msgid "Undo the last action"
-msgstr "直前の操作を元に戻す"
-
-msgid "Reply, or reply to all, in a window"
-msgstr "別ウィンドウで返信・全員に返信"
-
-msgid "Forward in a window"
-msgstr "別ウィンドウで転送"
-
-msgid "Compose in a window"
-msgstr "別ウィンドウでメッセージを作成"
+msgid "Attachments"
+msgstr "添付ファイル"
 
 msgid "Action"
 msgstr "操作"
 
 msgid "Reply to All"
 msgstr "全員に返信"
-
-msgid "Find in Message"
-msgstr "メッセージ内を検索"
 
 msgid "Delete Permanently"
 msgstr "完全に削除"
@@ -1507,14 +1592,20 @@ msgstr "既読・未読を切り替え"
 msgid "Move to Folder"
 msgstr "フォルダーに移動"
 
+msgid "Apply Filters"
+msgstr "フィルターを適用"
+
+msgid "Go Back"
+msgstr "戻る"
+
+msgid "Go Forward"
+msgstr "進む"
+
 msgid "Redo"
 msgstr "やり直す"
 
 msgid "Check for New Mail"
 msgstr "新着メールを確認"
-
-msgid "Search Messages"
-msgstr "メッセージを検索"
 
 msgid "Expand or Collapse the Sidebar"
 msgstr "サイドバーを展開・折りたたみ"
@@ -1527,6 +1618,12 @@ msgstr "閲覧ペインを一覧の下に表示"
 
 msgid "Hide Reading Pane"
 msgstr "閲覧ペインを非表示"
+
+msgid "Turn Conversation Grouping Off"
+msgstr "スレッド表示をオフにする"
+
+msgid "Turn Conversation Grouping On"
+msgstr "スレッド表示をオンにする"
 
 msgid "Mail Accounts"
 msgstr "メールアカウント"
@@ -1574,8 +1671,18 @@ msgstr ""
 "単一キーのショートカットはオフです。「設定」→「システム」でオンにしてくださ"
 "い。"
 
+#. Every condition, joined the way the rule combines them (#192).
+msgid " or "
+msgstr " または "
+
 msgid "Your tags"
 msgstr "自分のタグ"
+
+msgid "Customize…"
+msgstr "カスタマイズ…"
+
+msgid "Customize Shortcuts"
+msgstr "ショートカットをカスタマイズ"
 
 msgid "Hide Status Bar"
 msgstr "ステータスバーを隠す"
@@ -1585,6 +1692,205 @@ msgstr "ステータスバーを表示"
 
 msgid "Console"
 msgstr "コンソール"
+
+msgid "Next Message"
+msgstr ""
+
+msgid "Previous Message"
+msgstr ""
+
+msgid "Open the Selected Message"
+msgstr ""
+
+msgid "Back to the Message List"
+msgstr ""
+
+msgid "Next Message in the Conversation"
+msgstr ""
+
+msgid "Previous Message in the Conversation"
+msgstr ""
+
+msgid "Expand Every Message of the Conversation"
+msgstr ""
+
+msgid "Collapse Every Message of the Conversation"
+msgstr ""
+
+msgid "Open Every Conversation in the List"
+msgstr ""
+
+msgid "Fold Every Conversation in the List"
+msgstr ""
+
+msgid "Switch to the Message Read Before"
+msgstr ""
+
+msgid "New Message in a Window"
+msgstr ""
+
+msgid "Reply in a Window"
+msgstr ""
+
+msgid "Reply to All in a Window"
+msgstr ""
+
+msgid "Forward in a Window"
+msgstr ""
+
+msgid "Archive and Open the Older Conversation"
+msgstr ""
+
+msgid "Archive and Open the Newer Conversation"
+msgstr ""
+
+msgid "Mark as Unread from This Message On"
+msgstr ""
+
+msgid "Remove Every Tag"
+msgstr ""
+
+msgid "Select This Row"
+msgstr ""
+
+msgid "Select All"
+msgstr "すべて選択"
+
+msgid "Select None"
+msgstr "選択をすべて解除"
+
+msgid "Select Read Conversations"
+msgstr ""
+
+msgid "Select Unread Conversations"
+msgstr ""
+
+msgid "Select Starred Conversations"
+msgstr ""
+
+msgid "Select Unstarred Conversations"
+msgstr ""
+
+msgid "Show Plain or Formatted Text"
+msgstr ""
+
+msgid "Load Remote Content"
+msgstr ""
+
+msgid "Zoom In"
+msgstr ""
+
+msgid "Zoom Out"
+msgstr ""
+
+msgid "Reset Zoom"
+msgstr ""
+
+msgid "Show or Hide the Accounts"
+msgstr ""
+
+msgid "Show or Hide the New Message Button"
+msgstr ""
+
+msgid "Show or Hide the Status Bar"
+msgstr ""
+
+msgid "Turn the Classic Layout On or Off"
+msgstr ""
+
+msgid "Turn Fullscreen On or Off"
+msgstr ""
+
+msgid "Add or Remove Tag: {name}"
+msgstr ""
+
+msgid "Close Window"
+msgstr ""
+
+msgid "Attach Files"
+msgstr "ファイルを添付"
+
+msgid "Go to To"
+msgstr ""
+
+msgid "Go to Cc"
+msgstr ""
+
+msgid "Go to Bcc"
+msgstr ""
+
+msgid "Bold"
+msgstr "太字"
+
+msgid "Italic"
+msgstr "斜体"
+
+msgid "Underline"
+msgstr "下線"
+
+msgid "Insert Emoji"
+msgstr "絵文字を挿入"
+
+msgid "Insert Merge Field"
+msgstr ""
+
+msgid "Paste as Plain Text"
+msgstr "プレーンテキストとして貼り付け"
+
+msgid "Find in the Text"
+msgstr ""
+
+msgid "Send"
+msgstr "送信"
+
+msgid "Cancel This Message"
+msgstr ""
+
+msgid "New Event"
+msgstr "新しい予定"
+
+msgid "Go to Today"
+msgstr "今日に移動"
+
+msgid "Previous"
+msgstr "前へ"
+
+msgid "Next"
+msgstr "次へ"
+
+msgid "Day View"
+msgstr ""
+
+msgid "Week View"
+msgstr ""
+
+msgid "Month View"
+msgstr ""
+
+msgid "Year View"
+msgstr ""
+
+msgid "List View"
+msgstr ""
+
+msgid "Search Events"
+msgstr ""
+
+msgid "Refresh Calendars"
+msgstr ""
+
+msgid "Open the Selected Event"
+msgstr ""
+
+msgid "Delete Event"
+msgstr "予定を削除"
+
+msgid "Writing"
+msgstr "メッセージの作成"
+
+#. Time.
+msgid "Calendar"
+msgstr "カレンダー"
 
 msgid "Back"
 msgstr "戻る"
@@ -1780,9 +2086,6 @@ msgstr ""
 "ごみ箱を経由せず、これらのメッセージをサーバーから削除します。この操作は取り"
 "消せません。"
 
-msgid "No {v1} folder available"
-msgstr "{v1}フォルダーが見つかりません"
-
 msgid "No Junk folder available for this account"
 msgstr "このアカウントでは迷惑メールフォルダーを利用できません"
 
@@ -1791,6 +2094,17 @@ msgstr "このアカウントでは受信トレイを利用できません"
 
 msgid "No {v1} folder available for some messages"
 msgstr "一部のメッセージで{v1}フォルダーを利用できません"
+
+msgid "Fetching the message to save…"
+msgstr "保存するメッセージを取得中…"
+
+msgid "Fetching {n} message to save…"
+msgid_plural "Fetching {n} messages to save…"
+msgstr[0] "保存するメッセージを {n} 件取得中…"
+
+msgid "Fetched {n} of {total} message…"
+msgid_plural "Fetched {n} of {total} messages…"
+msgstr[0] "メッセージを {total} 件中 {n} 件取得しました…"
 
 msgid "Remove Account?"
 msgstr "アカウントを削除しますか？"
@@ -1809,18 +2123,6 @@ msgstr "印刷するには、先にメッセージを開いてください。"
 
 msgid "Message Source"
 msgstr "メッセージのソース"
-
-msgid "Find in message"
-msgstr "メッセージ内を検索"
-
-msgid "Previous match"
-msgstr "前の一致"
-
-msgid "Next match"
-msgstr "次の一致"
-
-msgid "Close find"
-msgstr "検索を閉じる"
 
 msgid "Expand Sidebar"
 msgstr "サイドバーを展開"
@@ -1893,9 +2195,6 @@ msgstr "予定を追加できませんでした: {e}"
 
 msgid "Could not add the task: {e}"
 msgstr "タスクを追加できませんでした: {e}"
-
-msgid "the connection to the server was restarted"
-msgstr "サーバーに再接続しました"
 
 msgid "One message could not be copied to {account}: {error}"
 msgid_plural "{n} messages could not be copied to {account}: {error}"
@@ -2021,8 +2320,14 @@ msgstr "「{name}」の購読を解除しました。"
 msgid "The list’s unsubscribe page is open in your browser."
 msgstr "ブラウザーでメーリングリストの購読解除ページを開きました。"
 
-msgid "Hylki {new} is available. You have {old}."
-msgstr "Hylki {new} が利用できます。現在のバージョンは {old} です。"
+msgid "Hylki {version} is available"
+msgstr "Hylki {version} が利用できます"
+
+msgid "You have {old}."
+msgstr "現在のバージョンは {old} です。"
+
+msgid "Update Available"
+msgstr "アップデートがあります"
 
 msgid "A newer version of Hylki is available."
 msgstr "Hylkiの新しいバージョンが利用できます。"
@@ -2031,9 +2336,6 @@ msgid "Install it with Software, or in a terminal:"
 msgstr ""
 "「ソフトウェア」からインストールするか、端末で次のコマンドを実行してくださ"
 "い。"
-
-msgid "Update Available"
-msgstr "アップデートがあります"
 
 msgid "Skip This Version"
 msgstr "このバージョンをスキップ"
@@ -2044,24 +2346,29 @@ msgstr "コマンドをコピー"
 msgid "Update"
 msgstr "更新"
 
+msgid "Updating to {version}"
+msgstr "{version} に更新中"
+
 msgid "Updating Hylki"
 msgstr "Hylkiを更新中"
 
 msgid "Hide"
 msgstr "非表示"
 
-msgid "Hylki {new} is installed. Restart to use it."
-msgstr ""
-"Hylki {new} をインストールしました。再起動すると新しいバージョンを使えます。"
+msgid "Updated to {version}"
+msgstr "{version} に更新しました"
+
+msgid "Restart to use it."
+msgstr "再起動すると新しいバージョンを使えます。"
+
+msgid "Restart to Update"
+msgstr "再起動して更新"
 
 msgid "A newer version of Hylki is installed. Restart to use it."
 msgstr "Hylkiの新しいバージョンをインストールしました。再起動すると使えます。"
 
 msgid "Close the messages you are writing first."
 msgstr "先に作成中のメッセージを閉じてください。"
-
-msgid "Restart to Update"
-msgstr "再起動して更新"
 
 msgid "Hylki Is Up to Date"
 msgstr "Hylkiは最新です"
@@ -2131,31 +2438,19 @@ msgstr ""
 "内部エラーで {account} との接続が繰り返し中断しています。再接続するにはHylki"
 "を再起動してください。"
 
+msgid "Cached mail is not shown: it could not be matched to the accounts"
+msgstr ""
+"キャッシュ内のメールがどのアカウントのものか確認できなかったため、表示してい"
+"ません"
+
 msgid "Main Menu"
 msgstr "メインメニュー"
 
 msgid "Collapse sidebar"
 msgstr "サイドバーを折りたたむ"
 
-msgid "Search messages (Ctrl+F)"
-msgstr "メッセージを検索（Ctrl+F）"
-
 msgid "Search, filters and sort"
 msgstr "検索・絞り込み・並べ替え"
-
-msgid "Task Panel (Ctrl+Shift+O)"
-msgstr ""
-
-msgid "Day Panel (Ctrl+Shift+D)"
-msgstr "日別パネル（Ctrl+Shift+D）"
-
-#. The preview, not the print dialog: it shows what will come
-#. out and prints from there (#359).
-msgid "Print Preview (Ctrl+Shift+P)"
-msgstr "印刷プレビュー（Ctrl+Shift+P）"
-
-msgid "Find in message (Ctrl+F)"
-msgstr "メッセージ内を検索（Ctrl+F）"
 
 msgid "Downloading attachments…"
 msgstr "添付ファイルをダウンロード中…"
@@ -2316,6 +2611,67 @@ msgid "The file has no rows below its first."
 msgstr "ファイルに先頭行しかありません。"
 
 msgid ""
+"gpg-agent could not ask for the passphrase, and no-allow-loopback-pinentry "
+"in gpg-agent.conf keeps it from being asked for here."
+msgstr ""
+"gpg-agent でパスフレーズの入力画面を開けませんでした。gpg-agent.conf で no-"
+"allow-loopback-pinentry が指定されているため、ここでも入力できません。"
+
+msgid "The passphrase prompt was canceled, so the message was not signed."
+msgstr ""
+"パスフレーズの入力がキャンセルされたため、メッセージに署名しませんでした。"
+
+msgid ""
+"This copy of Hylki is FlatPark’s repackage, which makes ~/.gnupg read-only, "
+"so GnuPG cannot start its agent and your secret keys cannot be used. To "
+"allow it, run this in a terminal and restart Hylki:"
+msgstr ""
+"FlatPark が再パッケージしたこの Hylki では、~/.gnupg が読み取り専用です。"
+"GnuPG がエージェントを起動できないため、秘密鍵を使えません。書き込みを許可す"
+"るには、端末で次のコマンドを実行し、Hylki を再起動してください。"
+
+msgid ""
+"~/.gnupg is read-only in Hylki’s sandbox, so GnuPG cannot start its agent "
+"and your secret keys cannot be used. To allow it, run this in a terminal and "
+"restart Hylki:"
+msgstr ""
+"Hylki のサンドボックスでは ~/.gnupg が読み取り専用です。GnuPG がエージェント"
+"を起動できないため、秘密鍵を使えません。書き込みを許可するには、端末で次のコ"
+"マンドを実行し、Hylki を再起動してください。"
+
+msgid ""
+"This copy of Hylki is FlatPark’s repackage, which makes ~/.gnupg read-only, "
+"so GnuPG cannot save the key. To allow it, run this in a terminal and "
+"restart Hylki:"
+msgstr ""
+"FlatPark が再パッケージしたこの Hylki では、~/.gnupg が読み取り専用です。"
+"GnuPG が鍵を保存できません。書き込みを許可するには、端末で次のコマンドを実行"
+"し、Hylki を再起動してください。"
+
+msgid ""
+"~/.gnupg is read-only in Hylki’s sandbox, so GnuPG cannot save the key. To "
+"allow it, run this in a terminal and restart Hylki:"
+msgstr ""
+"Hylki のサンドボックスでは ~/.gnupg が読み取り専用のため、GnuPG が鍵を保存で"
+"きません。書き込みを許可するには、端末で次のコマンドを実行し、Hylki を再起動"
+"してください。"
+
+msgid "certifies"
+msgstr "証明"
+
+msgid "signs"
+msgstr "署名"
+
+msgid "encrypts"
+msgstr "暗号化"
+
+msgid "authenticates"
+msgstr "認証"
+
+msgid "No usage set"
+msgstr "用途未設定"
+
+msgid ""
 "The signing key is not for {addr}, the address this message is from, so the "
 "signature does not show who sent it."
 msgstr ""
@@ -2328,6 +2684,16 @@ msgstr ""
 
 msgid "Decrypted with your key."
 msgstr "自分の鍵で復号しました。"
+
+msgid ""
+"The passphrase prompt was cancelled. Open the message again to decrypt it."
+msgstr ""
+"パスフレーズの入力をキャンセルしました。復号するには、メッセージをもう一度開"
+"いてください。"
+
+#. gpg counts it as a missing key too.
+msgid "Wrong passphrase, so the message was not decrypted."
+msgstr "パスフレーズが違うため、メッセージを復号できませんでした。"
 
 msgid "Encrypted to key {id}, which is not in your keyring."
 msgstr "鍵 {id} 宛てに暗号化されています。この鍵はキーリングにありません。"
@@ -2350,10 +2716,10 @@ msgid "Expired"
 msgstr "期限切れ"
 
 msgid "Not trusted yet"
-msgstr "未信頼"
+msgstr "信頼度不明"
 
 msgid "Marked as not trusted"
-msgstr "信頼しない設定"
+msgstr "「信頼しない」に設定"
 
 msgid "Marginally trusted"
 msgstr "限定的に信頼"
@@ -2363,6 +2729,9 @@ msgstr "信頼済み"
 
 msgid "Your own key"
 msgstr "自分の鍵"
+
+msgid "OpenPGP v{version}"
+msgstr "OpenPGP v{version}"
 
 msgid "{uid} ({id}, Sequoia)"
 msgstr "{uid}（{id}、Sequoia）"
@@ -2483,6 +2852,132 @@ msgstr ""
 "差出人の組織がこのメッセージに「{label}」というラベルを付けました。ここではラ"
 "ベルのルールは適用されません。"
 
+msgid "The server did not answer."
+msgstr "サーバーから応答がありませんでした。"
+
+msgid "The server’s answer is not LDAP."
+msgstr "サーバーの応答が LDAP 形式ではありません。"
+
+msgid "Decrypted with your certificate."
+msgstr "自分の証明書で復号しました。"
+
+msgid "gpgsm is not installed, so this message cannot be read."
+msgstr "gpgsm がインストールされていないため、このメッセージを読めません。"
+
+msgid "gpg-agent is not running, so the message cannot be decrypted."
+msgstr "gpg-agent が起動していないため、メッセージを復号できません。"
+
+msgid "Wrong passphrase for the S/MIME certificate for {address}."
+msgstr "{address} の S/MIME 証明書のパスフレーズが違います。"
+
+msgid ""
+"The S/MIME certificate for {address} could not decrypt this message: "
+"{reason}."
+msgstr ""
+"{address} の S/MIME 証明書では、このメッセージを復号できませんでした"
+"（{reason}）。"
+
+msgid "Encrypted to a certificate you do not have."
+msgstr "このメッセージの暗号化に使われた証明書がありません。"
+
+msgid "The encrypted message is damaged."
+msgstr "暗号化されたメッセージが破損しています。"
+
+msgid "gpgsm could not check the signature."
+msgstr "gpgsm で署名を検証できませんでした。"
+
+msgid "gpgsm is not installed, so the signature cannot be checked."
+msgstr "gpgsm がインストールされていないため、署名を検証できません。"
+
+msgid "Issued by {name}."
+msgstr "発行者は {name} です。"
+
+msgid ""
+"The certificate is not for {addr}, the address this message is from, so the "
+"signature does not show who sent it."
+msgstr ""
+"証明書が差出人のアドレス {addr} と一致しないため、この署名では差出人を確認で"
+"きません。"
+
+msgid ""
+"The certificate expired on {expired}. The signature gives its date as "
+"{signed}, before that."
+msgstr ""
+"証明書の有効期限は {expired} に切れました。署名に記録された日付は、期限前の "
+"{signed} です。"
+
+msgid "The certificate expired on {expired}."
+msgstr "証明書の有効期限は {expired} に切れました。"
+
+msgid ""
+"The authority that issued the certificate is not trusted on this computer."
+msgstr ""
+"この証明書を発行した認証局は、このコンピューターでは信頼されていません。"
+
+msgid "A certificate between the sender’s and a trusted authority is missing."
+msgstr "差出人の証明書と信頼された認証局をつなぐ中間証明書がありません。"
+
+msgid "not trusted on this computer"
+msgstr "このコンピューターでは信頼されていません"
+
+msgid "its issuer’s certificate is missing"
+msgstr "発行者の証明書がありません"
+
+msgid "revoked"
+msgstr "失効済み"
+
+msgid ""
+"There is no S/MIME certificate of your own for {address}, so you could not "
+"read the message in Sent."
+msgstr ""
+"{address} 用の自分の S/MIME 証明書がありません。このまま暗号化すると、「送信"
+"済み」でこのメッセージを読めません。"
+
+msgid ""
+"There is no S/MIME certificate for {address}. It comes with any signed "
+"message from them."
+msgstr ""
+"{address} の S/MIME 証明書がありません。このアドレスから署名付きメールを受け"
+"取ると、証明書も届きます。"
+
+msgid "The S/MIME certificate for {address} is only for signing."
+msgstr "{address} の S/MIME 証明書は署名専用です。"
+
+msgid "The S/MIME certificate for {address} has expired."
+msgstr "{address} の S/MIME 証明書は有効期限が切れています。"
+
+msgid "The S/MIME certificate for {address} has been revoked."
+msgstr "{address} の S/MIME 証明書は失効しています。"
+
+msgid ""
+"The S/MIME certificate for {address} was issued by {issuer}, which is not "
+"trusted on this computer."
+msgstr ""
+"{address} の S/MIME 証明書を発行した {issuer} は、このコンピューターでは信頼"
+"されていません。"
+
+msgid ""
+"The certificate that issued the S/MIME certificate for {address} is missing. "
+"Import your certificate authority’s certificates with gpgsm."
+msgstr ""
+"{address} の S/MIME 証明書を発行した認証局の証明書がありません。gpgsm で認証"
+"局の証明書をインポートしてください。"
+
+msgid "S/MIME certificate from {issuer}, valid until {date}."
+msgstr "{issuer} 発行の S/MIME 証明書です。有効期限は {date} です。"
+
+msgid "S/MIME certificate from {issuer}."
+msgstr "{issuer} 発行の S/MIME 証明書です。"
+
+msgid "The certificate directory could not be asked: {error}"
+msgstr "証明書ディレクトリへの問い合わせに失敗しました：{error}"
+
+msgid "gpgsm did not encrypt the message: {error}"
+msgstr "gpgsm でメッセージを暗号化できませんでした：{error}"
+
+msgid "Whether the certificate has been revoked could not be checked."
+msgstr "証明書が失効しているかどうかを確認できませんでした。"
+
 msgid "gpgsm did not sign the message."
 msgstr "gpgsmでメッセージに署名できませんでした。"
 
@@ -2540,11 +3035,11 @@ msgstr "DMARC（Fromアドレスの正当性）"
 msgid "DKIM (signature)"
 msgstr "DKIM（署名）"
 
-msgid "SPF (sending server)"
-msgstr "SPF（送信サーバー）"
-
 msgid "Signed by: {d}"
 msgstr "署名元: {d}"
+
+msgid "SPF (sending server)"
+msgstr "SPF（送信サーバー）"
 
 msgid "Checked by: {who}"
 msgstr "検証元: {who}"
@@ -2615,6 +3110,63 @@ msgstr "{who}（{when}）"
 msgid "Read by {count} of {total}"
 msgstr "{total}人中{count}人が開封"
 
+msgid "Encrypted with S/MIME; could not be decrypted"
+msgstr "S/MIME で暗号化されていますが、復号できませんでした"
+
+msgid ""
+"Encrypted, and signed by {signer}, whose certificate is not for the sender’s "
+"address {addr}"
+msgstr ""
+"暗号化されています。{signer}の署名に使われた証明書は差出人のアドレス {addr} "
+"と一致しません"
+
+msgid "Encrypted, and signed by {signer}"
+msgstr "暗号化されています。署名者は{signer}です"
+
+msgid ""
+"Encrypted, but the signature does not match: the message may have been "
+"altered"
+msgstr ""
+"暗号化されていますが、署名が一致しません。メッセージが改ざんされた可能性があ"
+"ります"
+
+msgid "Encrypted, and signed by {signer} with an expired certificate"
+msgstr "暗号化されています。{signer}の署名に使われた証明書は有効期限切れです"
+
+msgid "Encrypted, and signed by {signer} with a revoked certificate"
+msgstr "暗号化されています。{signer}の署名に使われた証明書は失効しています"
+
+msgid "Encrypted with S/MIME"
+msgstr "S/MIME で暗号化されています"
+
+msgid ""
+"Signed by {signer}, whose certificate is not for the sender’s address {addr}"
+msgstr "{signer}の署名に使われた証明書は差出人のアドレス {addr} と一致しません"
+
+msgid "Signed by {signer}"
+msgstr "署名者は{signer}です"
+
+msgid "The S/MIME signature does not match; the message may have been altered"
+msgstr "S/MIME 署名が一致しません。メッセージが改ざんされた可能性があります"
+
+msgid "Signed by {signer} with an expired certificate"
+msgstr "{signer}の署名に使われた証明書は有効期限切れです"
+
+msgid "Signed by {signer} with a revoked certificate"
+msgstr "{signer}の署名に使われた証明書は失効しています"
+
+msgid "S/MIME-signed; the signature could not be checked"
+msgstr "S/MIME で署名されていますが、署名を検証できませんでした"
+
+msgid "Signed, certificate not trusted"
+msgstr "署名あり・証明書は信頼されていません"
+
+msgid "Signed, certificate expired"
+msgstr "署名あり・証明書の有効期限切れ"
+
+msgid "Signed, certificate revoked"
+msgstr "署名あり・証明書は失効済み"
+
 msgid "Verified sender"
 msgstr "確認済みの差出人"
 
@@ -2627,6 +3179,12 @@ msgstr "差出人を確認してください"
 msgid "Possible forgery"
 msgstr "なりすましの疑い"
 
+msgid "S/MIME"
+msgstr "S/MIME"
+
+msgid "OpenPGP"
+msgstr "OpenPGP"
+
 msgid "Encrypted with OpenPGP; could not be decrypted"
 msgstr "OpenPGPで暗号化されていますが、復号できませんでした"
 
@@ -2638,16 +3196,6 @@ msgid ""
 "{addr}"
 msgstr ""
 "暗号化されています。{signer}の署名鍵は差出人のアドレス {addr} と一致しません"
-
-msgid "Encrypted, and signed by {signer}"
-msgstr "暗号化されています。署名者は{signer}です"
-
-msgid ""
-"Encrypted, but the signature does not match: the message may have been "
-"altered"
-msgstr ""
-"暗号化されていますが、署名が一致しません。メッセージが改ざんされた可能性があ"
-"ります"
 
 msgid "Encrypted; signed with a key you do not have ({id})"
 msgstr "暗号化されています。署名の確認に必要な鍵（{id}）がありません"
@@ -2666,9 +3214,6 @@ msgstr "OpenPGPで署名されていますが、署名を検証できません�
 
 msgid "Signed by {signer}, whose key is not for the sender’s address {addr}"
 msgstr "{signer}の署名鍵は差出人のアドレス {addr} と一致しません"
-
-msgid "Signed by {signer}"
-msgstr "署名者は{signer}です"
 
 msgid "The OpenPGP signature does not match; the message may have been altered"
 msgstr "OpenPGP署名が一致しません。メッセージが改ざんされた可能性があります"
@@ -2938,6 +3483,7 @@ msgstr "操作を削除"
 msgid "Addresses, separated by commas"
 msgstr "アドレス（半角カンマ区切り）"
 
+#. Mail and folders.
 msgid "Folder"
 msgstr "フォルダー"
 
@@ -2963,9 +3509,6 @@ msgstr "別名を編集"
 
 msgid "Add Alias"
 msgstr "別名を追加"
-
-msgid "Save"
-msgstr "保存"
 
 msgid "Display name (optional)"
 msgstr "表示名（任意）"
@@ -3063,10 +3606,6 @@ msgstr "かつ"
 msgid "Automatic"
 msgstr "自動"
 
-#. "Disabled", not "Automatic": the rows around it auto-detect a folder
-#. from the server's markings, and this one detects nothing. It is an
-#. override that is either set or not, and unset means the Sent folder
-#. above keeps taking the copies as it always has.
 msgid "Disabled"
 msgstr "無効"
 
@@ -3144,15 +3683,14 @@ msgid "ends with"
 msgstr "次で終わる"
 
 #. Every condition, joined the way the rule combines them (#192).
-msgid " or "
-msgstr " または "
-
-#. Every condition, joined the way the rule combines them (#192).
 msgid " and "
 msgstr " かつ "
 
 msgid ", tagged {tag}"
 msgstr "、タグ「{tag}」を付ける"
+
+msgid "only when you apply filters"
+msgstr ""
 
 msgid "Remove filter"
 msgstr "フィルターを削除"
@@ -3192,6 +3730,9 @@ msgstr "未読メールをカウント"
 
 msgid "Adds the folder’s unread mail to the tray icon’s count."
 msgstr "このフォルダーの未読メールをトレイアイコンの件数に含めます。"
+
+msgid "Run only when you apply filters"
+msgstr ""
 
 msgid ""
 "Any folder, the Inbox included. Applies only to mail sent from here, "
@@ -3523,9 +4064,6 @@ msgstr "ごみ箱と迷惑メールを除くすべて"
 msgid "Remove smart folder"
 msgstr "スマートフォルダーを削除"
 
-msgid "Inbox"
-msgstr "受信トレイ"
-
 msgid "Sent"
 msgstr "送信済み"
 
@@ -3625,11 +4163,11 @@ msgid "Key imported"
 msgstr "鍵をインポートしました"
 
 msgid ""
-"The key is in your keyring now. Trust it under Settings → OpenPGP, once you "
-"have checked its fingerprint with its owner."
+"The key is in your keyring now. Trust it under Settings → Encryption, once "
+"you have checked its fingerprint with its owner."
 msgstr ""
-"鍵をキーリングに追加しました。所有者にフィンガープリントを確認したら、「設"
-"定」→「OpenPGP」でこの鍵を信頼するよう設定してください。"
+"鍵をキーリングに追加しました。所有者本人とフィンガープリントを照合してから、"
+"「設定」→「暗号化」でこの鍵を信頼するよう設定してください。"
 
 msgid "Already in your keyring"
 msgstr "キーリングに登録済みです"
@@ -3727,11 +4265,27 @@ msgstr "追加で読み込み中…"
 msgid "{shown} of {total}"
 msgstr "{total}件中{shown}件"
 
+msgid "{n} version"
+msgid_plural "{n} versions"
+msgstr[0] "全{n}バージョン"
+
+msgid "Version {n}"
+msgstr "バージョン {n}"
+
+msgid "No preview available"
+msgstr "プレビューできません"
+
+msgid "{name} · {current} of {total}"
+msgstr "{name} · {current} / {total}"
+
 msgid "Type"
 msgstr "種類"
 
 msgid "Folders to pull from"
 msgstr "取得元のフォルダー"
+
+msgid "Group file versions"
+msgstr "同じファイルのバージョンをまとめる"
 
 msgid "File"
 msgstr "ファイル"
@@ -3823,15 +4377,6 @@ msgstr "種類（昇順）"
 
 msgid "Type (Z–A)"
 msgstr "種類（降順）"
-
-msgid "Previous"
-msgstr "前へ"
-
-msgid "No preview available"
-msgstr "プレビューできません"
-
-msgid "Next"
-msgstr "次へ"
 
 msgid "Open in the default app"
 msgstr "既定のアプリで開く"
@@ -3967,11 +4512,16 @@ msgstr "メールを暗号化せずに保存しますか？"
 msgid "Store Unencrypted"
 msgstr "暗号化せずに保存"
 
-msgid "Edit Task"
-msgstr ""
+msgid "Set Alias"
+msgstr "別名を設定"
 
-msgid "New Event"
-msgstr "新しい予定"
+msgid "Shown here instead of “{name}”. Leave it empty to use that name."
+msgstr ""
+"ここでは「{name}」の代わりに別名を表示します。元の名前を使うには空欄にしてく"
+"ださい。"
+
+msgid "Edit Task"
+msgstr "タスクを編集"
 
 msgid "New Task"
 msgstr "新しいタスク"
@@ -3981,9 +4531,6 @@ msgstr "カレンダーで開く"
 
 msgid "Title"
 msgstr "タイトル"
-
-msgid "Calendar"
-msgstr "カレンダー"
 
 msgid "Task list"
 msgstr "タスクリスト"
@@ -4045,6 +4592,9 @@ msgstr "無題"
 
 msgid "Deleted “{title}”"
 msgstr "「{title}」を削除しました"
+
+msgid "Answered up to {date}. Later dates keep your old answer."
+msgstr ""
 
 msgid "Change a Repeating Event?"
 msgstr "繰り返す予定を変更しますか？"
@@ -4109,9 +4659,6 @@ msgstr "参加者にメール"
 msgid "New Event Here"
 msgstr "ここに予定を作成"
 
-msgid "Go to Today"
-msgstr "今日に移動"
-
 msgid "No Events Found"
 msgstr "予定が見つかりません"
 
@@ -4127,6 +4674,15 @@ msgstr "明日"
 msgid "Repeats"
 msgstr "繰り返しあり"
 
+msgid "Mark as Not Completed"
+msgstr "未完了に戻す"
+
+msgid "Mark as Completed"
+msgstr "完了にする"
+
+msgid "Overdue"
+msgstr "期限切れ"
+
 msgid "Loading the calendar list"
 msgstr "カレンダーの一覧を読み込み中"
 
@@ -4139,6 +4695,9 @@ msgstr[0] "カレンダーを読み込み中：{names}"
 
 msgid "Could not save the change to {calendar}: {e}"
 msgstr "{calendar}への変更を保存できませんでした（{e}）"
+
+msgid "Could not delete “{title}”: {calendar} kept it"
+msgstr "「{title}」を削除できませんでした。{calendar} に残っています。"
 
 msgid "{n} minutes after"
 msgstr "{n}分後"
@@ -4221,26 +4780,11 @@ msgstr "URL"
 msgid "Notes"
 msgstr "メモ"
 
-msgid "Delete Event"
-msgstr "予定を削除"
-
 msgid "Every"
 msgstr "繰り返す間隔"
 
 msgid "Unit"
 msgstr "単位"
-
-msgid "Days"
-msgstr "日"
-
-msgid "Weeks"
-msgstr "週"
-
-msgid "Months"
-msgstr "か月"
-
-msgid "Years"
-msgstr "年"
 
 msgid "Day {n}"
 msgstr "{n}日"
@@ -4279,6 +4823,35 @@ msgid "{n} more"
 msgid_plural "{n} more"
 msgstr[0] "ほか{n}件"
 
+msgid "Calendar files"
+msgstr "カレンダーファイル"
+
+msgid "Import Events"
+msgstr "予定をインポート"
+
+msgid "Could not read the file: {e}"
+msgstr "ファイルを読み取れませんでした（{e}）"
+
+msgid "The file holds no events."
+msgstr "ファイルに予定が含まれていません。"
+
+msgid "Import {n} Event"
+msgid_plural "Import {n} Events"
+msgstr[0] "予定を {n} 件インポート"
+
+msgid "Import"
+msgstr "インポート"
+
+msgid "Imported {n} event into {calendar}"
+msgid_plural "Imported {n} events into {calendar}"
+msgstr[0] "{calendar}に{n}件の予定をインポートしました"
+
+msgid "Could not import: {e}"
+msgstr "インポートできませんでした（{e}）"
+
+msgid "and {n} more"
+msgstr "ほか{n}人"
+
 msgid "Join Meeting"
 msgstr "会議に参加"
 
@@ -4290,9 +4863,6 @@ msgstr "詳細"
 
 msgid "{n} invited, {yes} going"
 msgstr "招待{n}人、参加{yes}人"
-
-msgid "and {n} more"
-msgstr "ほか{n}人"
 
 msgid "Going"
 msgstr "参加"
@@ -4334,12 +4904,6 @@ msgstr "購読"
 msgid "Could not subscribe: {e}"
 msgstr "購読できませんでした（{e}）"
 
-msgid "Calendar files"
-msgstr "カレンダーファイル"
-
-msgid "Import Events"
-msgstr "予定をインポート"
-
 msgid "Unsubscribe from {name}?"
 msgstr "「{name}」の購読を解除しますか？"
 
@@ -4355,18 +4919,18 @@ msgid "The calendar and every event in it are deleted from this computer."
 msgstr ""
 "カレンダーと、それに含まれるすべての予定をこのコンピューターから削除します。"
 
-msgid "Could not read the file: {e}"
-msgstr "ファイルを読み取れませんでした（{e}）"
+msgid "{name} Cannot Be Deleted"
+msgstr "「{name}」を削除できません"
 
-msgid "Import"
-msgstr "インポート"
+msgid ""
+"Evolution Data Server will not allow this to be deleted. You can instead "
+"switch it off in Settings."
+msgstr ""
+"Evolution Data Server がこの項目の削除を許可していません。「設定」でオフにす"
+"ると非表示にできます。"
 
-msgid "Imported {n} event into {calendar}"
-msgid_plural "Imported {n} events into {calendar}"
-msgstr[0] "{calendar}に{n}件の予定をインポートしました"
-
-msgid "Could not import: {e}"
-msgstr "インポートできませんでした（{e}）"
+msgid "Open Settings"
+msgstr "設定を開く"
 
 msgid "Previous Day"
 msgstr "前の日"
@@ -4392,6 +4956,15 @@ msgstr "今後の予定はありません"
 
 msgid "More Details…"
 msgstr "詳細を入力…"
+
+msgid "Lunch with Sam tomorrow at 12:30"
+msgstr "サムとランチ 明日 12:30"
+
+msgid "Type what and when, then press Enter."
+msgstr "予定の内容と日時を入力してEnterキーを押してください。"
+
+msgid "New Event…"
+msgstr "新しい予定…"
 
 msgid "In {n} hour"
 msgid_plural "In {n} hours"
@@ -4524,11 +5097,35 @@ msgstr "名前と色…"
 msgid "Color…"
 msgstr "色…"
 
+msgid "Set Alias…"
+msgstr "別名を設定…"
+
 msgid "Refresh"
 msgstr "更新"
 
 msgid "Delete Calendar…"
 msgstr "カレンダーを削除…"
+
+msgid "Overdue since {date}"
+msgstr "期限：{date}（期限切れ）"
+
+msgid "Due {date}"
+msgstr "期限：{date}"
+
+msgid "Due Today"
+msgstr "期限を今日に設定"
+
+msgid "Due Tomorrow"
+msgstr "期限を明日に設定"
+
+msgid "Due in a Week"
+msgstr "期限を1週間後に設定"
+
+msgid "No Due Date"
+msgstr "期限なし"
+
+msgid "New Task Here"
+msgstr "ここにタスクを作成"
 
 msgid "Go to today (T)"
 msgstr "今日に移動（T）"
@@ -4557,15 +5154,6 @@ msgstr "一覧"
 msgid "Search events"
 msgstr "予定を検索"
 
-msgid "Lunch with Sam tomorrow at 12:30"
-msgstr "サムとランチ 明日 12:30"
-
-msgid "Type what and when, then press Enter."
-msgstr "予定の内容と日時を入力してEnterキーを押してください。"
-
-msgid "New Event…"
-msgstr "新しい予定…"
-
 msgid "No Calendars"
 msgstr "カレンダーがありません"
 
@@ -4585,6 +5173,24 @@ msgstr "{n}時間"
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n}分"
+
+msgid "Tasks"
+msgstr "タスク"
+
+msgid "Show tasks in the calendar"
+msgstr "カレンダーにタスクを表示する"
+
+msgid "Each task with a due date, on its day beside the events."
+msgstr "タスクを期限の日に、その日の予定と一緒に表示します。"
+
+msgid "Show completed tasks"
+msgstr "完了済みのタスクを表示する"
+
+msgid "Show overdue tasks on today"
+msgstr "期限を過ぎたタスクを今日の欄に表示する"
+
+msgid "Disabled when tasks are not shown in the calendar"
+msgstr "カレンダーにタスクを表示しない場合は使用できません"
 
 msgid "Off removes it from the sidebar and stops its reminders."
 msgstr ""
@@ -4668,6 +5274,32 @@ msgid "Automatic leaves them to the desktop where it shows them."
 msgstr ""
 "「自動」では、デスクトップにリマインダーを表示する機能がある場合、そちらを使"
 "います。"
+
+msgid "Evolution"
+msgstr "Evolution"
+
+msgid ""
+"{account} is set up in {place} and in {other}. Settings → Accounts can "
+"change this later."
+msgstr ""
+"{account} は {place} と {other} の両方に設定されています。後から「設定」→「ア"
+"カウント」で変更できます。"
+
+msgid ""
+"{account} is set up more than once. Settings → Accounts can change this "
+"later."
+msgstr ""
+"{account} が重複して設定されています。後から「設定」→「アカウント」で変更でき"
+"ます。"
+
+msgid "Calendars Show Twice"
+msgstr "カレンダーが重複して表示されます"
+
+msgid "Show Twice"
+msgstr "すべて表示"
+
+msgid "Show Once"
+msgstr "1つだけ表示"
 
 msgid "Welcome to Hylki, formerly {old}"
 msgstr "Hylki（旧称 {old}）へようこそ"
@@ -5045,9 +5677,6 @@ msgstr "{name}（リンク）"
 msgid "Uploading…"
 msgstr "アップロード中…"
 
-msgid "Attach Files"
-msgstr "ファイルを添付"
-
 msgid "Attach {name}"
 msgstr "{name}を添付"
 
@@ -5188,6 +5817,11 @@ msgstr "この受信者は暗号化メールを希望しています。"
 msgid "No OpenPGP key: mail to this recipient cannot be encrypted."
 msgstr "OpenPGP 鍵がないため、この受信者へのメールは暗号化できません。"
 
+msgid "OpenPGP key from their mail (Autocrypt), not yet confirmed as theirs."
+msgstr ""
+"相手のメールから Autocrypt で取得した OpenPGP 鍵です。本人の鍵かどうかは未確"
+"認です。"
+
 msgid ""
 "OpenPGP key from older mail: their recent mail came without it, so they may "
 "no longer read encrypted mail."
@@ -5213,10 +5847,11 @@ msgstr "鍵サーバー keys.openpgp.org から取得した OpenPGP 鍵です。
 msgid "Cannot Merge an Encrypted Message"
 msgstr "暗号化したメッセージは差し込み送信できません"
 
-msgid "Each message would need its recipient’s key. Turn off Encrypt to merge."
+msgid ""
+"Each message would need its recipient’s key. Turn off encryption to merge."
 msgstr ""
-"メッセージごとに受信者の鍵が必要です。差し込み送信するには暗号化をオフにして"
-"ください。"
+"メッセージごとに宛先の鍵が必要です。差し込み送信するには暗号化をオフにしてく"
+"ださい。"
 
 msgid "Check the From Address"
 msgstr "差出人アドレスを確認してください"
@@ -5232,17 +5867,17 @@ msgstr "CSV ファイルを選択…"
 
 msgid ""
 "There is no OpenPGP key of your own for {addr}. Generate one under Settings "
-"→ OpenPGP, or choose a key in the account’s settings."
+"→ Encryption, or choose a key in the account’s settings."
 msgstr ""
-"{addr} 用の自分の OpenPGP 鍵がありません。「設定」→「OpenPGP」で鍵を生成する"
+"{addr} 用の自分の OpenPGP 鍵がありません。「設定」→「暗号化」で鍵を生成する"
 "か、アカウント設定で鍵を選んでください。"
 
 msgid ""
 "There is no OpenPGP key for {addr}. Ask them for their public key, or fetch "
-"it under Settings → OpenPGP."
+"it under Settings → Encryption."
 msgstr ""
-"{addr} の OpenPGP 鍵がありません。相手に公開鍵を送ってもらうか、「設定」→"
-"「OpenPGP」から鍵を取得してください。"
+"{addr} の OpenPGP 鍵がありません。相手に公開鍵を送ってもらうか、「設定」→「暗"
+"号化」から鍵を取得してください。"
 
 msgid "Encrypt to Keys You Have Not Checked?"
 msgstr "未確認の鍵で暗号化して送信しますか？"
@@ -5251,16 +5886,19 @@ msgid ""
 "Nothing confirms that the keys for {addresses} belong to them. If one is "
 "someone else’s, that person can read this message and the recipient cannot. "
 "To check a key, compare its fingerprint with its owner and trust it under "
-"Settings → OpenPGP. Send Anyway does not ask about these keys again."
+"Settings → Encryption. Send Anyway does not ask about these keys again."
 msgstr ""
 "{addresses} の鍵が本人のものか確認できていません。第三者の鍵で暗号化すると、"
 "その第三者がメッセージを読むことができ、本来の受信者には読めません。鍵を確認"
-"するには、所有者本人とフィンガープリントを照合してから、「設定」→「OpenPGP」"
-"でその鍵を信頼するよう設定してください。「そのまま送信」を選ぶと、これらの鍵"
-"については今後確認しません。"
+"するには、所有者本人とフィンガープリントを照合してから、「設定」→「暗号化」で"
+"その鍵を信頼するよう設定してください。「そのまま送信」を選ぶと、これらの鍵に"
+"ついては今後確認しません。"
 
 msgid "OpenPGP Key"
 msgstr "OpenPGP 鍵"
+
+msgid "In Sequoia’s key store"
+msgstr "Sequoia の鍵ストア内"
 
 msgid "Send later"
 msgstr "後で送信"
@@ -5336,9 +5974,6 @@ msgstr "標準"
 msgid "Low"
 msgstr "低"
 
-msgid "Sign with S/MIME"
-msgstr "S/MIME で署名"
-
 msgid "Show the message as it will be sent"
 msgstr "送信時のメッセージをプレビュー"
 
@@ -5357,8 +5992,41 @@ msgstr "本文の前に挿入"
 msgid "Insert After the Text"
 msgstr "本文の後に挿入"
 
+msgid "Sign with S/MIME"
+msgstr "S/MIME で署名"
+
+msgid "Encrypt with S/MIME"
+msgstr "S/MIME で暗号化"
+
+msgid "Encrypted and signed with S/MIME. The subject is not encrypted."
+msgstr "S/MIME で暗号化・署名します。件名は暗号化されません。"
+
+msgid "Encrypted with S/MIME. The subject is not encrypted."
+msgstr "S/MIME で暗号化します。件名は暗号化されません。"
+
+msgid "The original was encrypted. This message will be sent unencrypted."
+msgstr ""
+"元のメッセージは暗号化されています。今回のメッセージは暗号化せずに送信されま"
+"す。"
+
 msgid "Mail sent with OpenPGP is not signed with S/MIME."
 msgstr "OpenPGP で送信するメールには S/MIME で署名しません。"
+
+msgid "This message is encrypted with OpenPGP."
+msgstr "このメッセージは OpenPGP で暗号化されています。"
+
+msgid "The subject is not encrypted."
+msgstr "件名は暗号化されません。"
+
+msgid "Cannot Encrypt With S/MIME"
+msgstr "S/MIME で暗号化できません"
+
+msgid "Remove Recipient"
+msgid_plural "Remove Recipients"
+msgstr[0] "宛先を削除"
+
+msgid "Send Unencrypted"
+msgstr "暗号化せずに送信"
 
 msgid "Send Without a Subject?"
 msgstr "件名なしで送信しますか？"
@@ -5419,9 +6087,6 @@ msgstr "この下書きをごみ箱に移動"
 msgid "Delete Draft"
 msgstr "下書きを削除"
 
-msgid "Send"
-msgstr "送信"
-
 msgid "Send options"
 msgstr "送信オプション"
 
@@ -5451,12 +6116,6 @@ msgstr "インポート先"
 
 msgid "Search names and addresses"
 msgstr "名前やアドレスを検索"
-
-msgid "Select All"
-msgstr "すべて選択"
-
-msgid "Select None"
-msgstr "選択をすべて解除"
 
 msgid "{n} selected"
 msgid_plural "{n} selected"
@@ -5516,6 +6175,9 @@ msgstr "アドレス帳"
 msgid "Server"
 msgstr "サーバー"
 
+msgid "Online calendars need Evolution Data Server."
+msgstr ""
+
 msgid "Its calendars show in Calendar."
 msgstr "このサーバーのカレンダーは「カレンダー」に表示されます。"
 
@@ -5546,6 +6208,9 @@ msgstr "ポート"
 
 msgid "Search base, such as dc=example,dc=com"
 msgstr "検索ベース（例：dc=example,dc=com）"
+
+msgid "Search"
+msgstr "検索"
 
 msgid "Whole tree"
 msgstr "ツリー全体"
@@ -5587,6 +6252,11 @@ msgstr "オンラインアカウントを開く"
 msgid "Add Address Book"
 msgstr "アドレス帳を追加"
 
+msgid ""
+"LDAP directories need the evolution-data-server package, which is not "
+"installed."
+msgstr ""
+
 msgid "Added in GNOME Online Accounts"
 msgstr "GNOME オンラインアカウントで追加済み"
 
@@ -5621,13 +6291,13 @@ msgstr "Hylki で設定"
 msgid "From GNOME Online Accounts"
 msgstr "GNOME オンラインアカウントから"
 
-msgid "Evolution"
-msgstr "Evolution"
-
 msgid "Kept by Evolution Data Server, set up in Evolution or GNOME Contacts"
 msgstr ""
 "Evolution Data Server で管理します。設定は Evolution または GNOME の連絡先で"
 "行います。"
+
+msgid "Nothing on the server changes."
+msgstr ""
 
 msgid ""
 "Evolution and other apps stop seeing it too. Nothing on the server changes."
@@ -5689,15 +6359,6 @@ msgstr "アドレス帳を再検索"
 
 msgid "Add Address Book…"
 msgstr "アドレス帳を追加…"
-
-msgid ""
-"Address books need Evolution Data Server, which is not installed. Install "
-"the evolution-data-server package (it runs without GNOME) and reopen this "
-"page."
-msgstr ""
-"アドレス帳に必要な Evolution Data Server がインストールされていません。"
-"evolution-data-server パッケージをインストールして、このページを開き直してく"
-"ださい。GNOME 以外でも動作します。"
 
 msgid "New Contacts"
 msgstr "新しい連絡先"
@@ -5761,14 +6422,17 @@ msgstr "連絡先がありません"
 msgid "Add contacts in the Contacts view to see them here."
 msgstr "「連絡先」画面で連絡先を追加すると、ここに表示されます。"
 
-msgid "Rename Address Book"
-msgstr "アドレス帳の名前を変更"
+msgid "The name is used here only."
+msgstr ""
 
 msgid ""
 "The name is used here only. GNOME Contacts and Evolution keep the book’s own."
 msgstr ""
 "この名前は Hylki 内でのみ使用します。GNOME の連絡先と Evolution ではアドレス"
 "帳本来の名前を使用します。"
+
+msgid "Rename Address Book"
+msgstr "アドレス帳の名前を変更"
 
 msgid "Use Its Own Name"
 msgstr "元の名前を使用"
@@ -5808,6 +6472,9 @@ msgstr "連絡先に追加"
 
 msgid "Directory"
 msgstr "ディレクトリ"
+
+msgid "S/MIME Certificates"
+msgstr "S/MIME 証明書"
 
 msgid "Members"
 msgstr "メンバー"
@@ -6075,10 +6742,8 @@ msgstr "連絡先を読み込み中…"
 
 msgid ""
 "Add a contact with the + button, or import vCard or CSV files. The address "
-"books of GNOME Contacts are listed here too."
+"books of your online accounts are listed here too."
 msgstr ""
-"「+」ボタンで連絡先を追加するか、vCard または CSV ファイルをインポートしてく"
-"ださい。GNOME の連絡先のアドレス帳もここに表示されます。"
 
 msgid "Search contacts (Ctrl+F)"
 msgstr "連絡先を検索（Ctrl+F）"
@@ -6146,12 +6811,15 @@ msgid "Start a message with a download link"
 msgid_plural "Start a message with download links"
 msgstr[0] "ダウンロードリンクを含むメッセージを作成"
 
+msgid "One Color"
+msgstr "単色"
+
 msgid "One message"
 msgid_plural "{n} messages"
 msgstr[0] "{n}件のメッセージ"
 
-msgid "Copy All To…"
-msgstr "すべて別の場所にコピー…"
+msgid "Import All…"
+msgstr "すべてインポート…"
 
 msgid "Search senders and subjects"
 msgstr "差出人と件名を検索"
@@ -6162,11 +6830,256 @@ msgstr "該当なし"
 msgid "{sender}, {subject}, {date}"
 msgstr "{sender}、{subject}、{date}"
 
+msgid "Find in message"
+msgstr "メッセージ内を検索"
+
+msgid "Previous match"
+msgstr "前の一致"
+
+msgid "Next match"
+msgstr "次の一致"
+
+msgid "Close find"
+msgstr "検索を閉じる"
+
+msgid "Icon"
+msgstr "アイコン"
+
+msgid "In place of the folder icon."
+msgstr "フォルダーのアイコンを置き換えます。"
+
+msgid "Emoji…"
+msgstr "絵文字…"
+
+msgid "Symbol…"
+msgstr "記号…"
+
 msgid "Search folders"
 msgstr "フォルダーを検索"
 
 msgid "Whole conversation"
 msgstr "スレッド全体"
+
+msgid "Move around"
+msgstr "移動"
+
+msgid "Act on a message"
+msgstr "メッセージの操作"
+
+msgid "Everything else"
+msgstr "その他の操作"
+
+msgid "Next message"
+msgstr "次のメッセージ"
+
+msgid "Previous message"
+msgstr "前のメッセージ"
+
+msgid "Move down the list without opening"
+msgstr "メッセージを開かずに次の行に移動"
+
+msgid "Move up the list without opening"
+msgstr "メッセージを開かずに前の行に移動"
+
+msgid "Open the message the cursor is on"
+msgstr "カーソル位置のメッセージを開く"
+
+msgid "Open the selected message"
+msgstr "選択したメッセージを開く"
+
+msgid "Close the conversation, back to the list"
+msgstr "スレッドを閉じて一覧に戻る"
+
+msgid "Back to the message list"
+msgstr "メッセージ一覧に戻る"
+
+msgid "Next message in the conversation"
+msgstr "スレッド内の次のメッセージ"
+
+msgid "Previous message in the conversation"
+msgstr "スレッド内の前のメッセージ"
+
+msgid "Expand every message of the conversation"
+msgstr "スレッド内のすべてのメッセージを展開"
+
+msgid "Collapse every message of the conversation"
+msgstr "スレッド内のすべてのメッセージを折りたたむ"
+
+msgid "Open every conversation in the list"
+msgstr "一覧のすべてのスレッドを展開"
+
+msgid "Fold every conversation in the list"
+msgstr "一覧のすべてのスレッドを折りたたむ"
+
+msgid "Go back to the message read before"
+msgstr "前に読んだメッセージに戻る"
+
+msgid "Go forward again"
+msgstr "履歴を進む"
+
+msgid "Switch to the message read before, and back"
+msgstr "直前に読んだメッセージと現在のメッセージを切り替え"
+
+msgid "Reply to all"
+msgstr "全員に返信"
+
+msgid "Reply in a window"
+msgstr "別ウィンドウで返信"
+
+msgid "Reply to all in a window"
+msgstr "別ウィンドウで全員に返信"
+
+msgid "Forward in a window"
+msgstr "別ウィンドウで転送"
+
+msgid "Archive the conversation"
+msgstr "スレッドをアーカイブ"
+
+msgid "Archive the conversation and open the older one"
+msgstr "スレッドをアーカイブして1つ古いスレッドを開く"
+
+msgid "Archive the conversation and open the newer one"
+msgstr "スレッドをアーカイブして1つ新しいスレッドを開く"
+
+msgid "Delete permanently, without going to Trash"
+msgstr "ごみ箱を経由せず完全に削除"
+
+msgid "Mark as spam"
+msgstr "迷惑メールにする"
+
+msgid "Star or remove star"
+msgstr "スターを付ける・外す"
+
+msgid "Mark as read or unread"
+msgstr "既読・未読を切り替え"
+
+msgid "Mark the conversation as read"
+msgstr "スレッドを既読にする"
+
+msgid "Mark as read"
+msgstr "既読にする"
+
+msgid "Mark the conversation as unread and close it"
+msgstr "スレッドを未読にして閉じる"
+
+msgid "Mark as unread"
+msgstr "未読にする"
+
+msgid "Mark as unread from this message on and close it"
+msgstr "このメッセージ以降を未読にしてスレッドを閉じる"
+
+msgid "Mark as unread from this message on"
+msgstr "このメッセージ以降を未読にする"
+
+msgid "Select this row without opening it"
+msgstr "この行を開かずに選択"
+
+msgid "Select this row (for a bulk action)"
+msgstr "この行を選択（一括操作用）"
+
+msgid "Move to a folder"
+msgstr "フォルダーに移動"
+
+msgid "Undo the last action"
+msgstr "直前の操作を元に戻す"
+
+msgid "Show the plain text or the formatted text"
+msgstr "プレーンテキスト表示と書式付き表示を切り替え"
+
+msgid "Load remote content"
+msgstr "リモートコンテンツを読み込む"
+
+msgid "Apply filters to the folder or the selected messages"
+msgstr ""
+
+msgid "Print the message you are reading"
+msgstr "表示中のメッセージを印刷"
+
+msgid "Preview before printing"
+msgstr "印刷プレビューを表示"
+
+msgid "Compose"
+msgstr "作成"
+
+msgid "Compose in a window"
+msgstr "別ウィンドウでメッセージを作成"
+
+msgid "New message from a template"
+msgstr "テンプレートから新規メッセージを作成"
+
+msgid "Check for new mail"
+msgstr "新着メールを確認"
+
+msgid "Show the keyboard shortcuts"
+msgstr "キーボードショートカットを表示"
+
+msgid "Command palette: search actions, folders and tags"
+msgstr "コマンドパレットで操作・フォルダー・タグを検索"
+
+msgid "Command palette, actions only"
+msgstr "コマンドパレットで操作のみを検索"
+
+msgid "Open a message or mbox file"
+msgstr "メッセージファイルまたはmboxファイルを開く"
+
+msgid "Turn conversation grouping on or off"
+msgstr "スレッド表示を切り替え"
+
+msgid "Collapse or expand the sidebar"
+msgstr "サイドバーを折りたたむ・展開する"
+
+msgid "Show or hide the accounts in the sidebar"
+msgstr "サイドバーのアカウントの表示を切り替え"
+
+msgid "Show or hide the New Message button"
+msgstr "「新規メッセージ」ボタンの表示を切り替え"
+
+msgid "Show the console (when Console mode is on in Settings)"
+msgstr "コンソールを表示（設定でコンソールモードがオンの場合）"
+
+msgid "Turn the classic layout on or off"
+msgstr "クラシックレイアウトを切り替え"
+
+msgid "Turn Focus Mode on or off"
+msgstr "集中モードを切り替え"
+
+msgid "Turn fullscreen on or off"
+msgstr "全画面表示を切り替え"
+
+msgid "Show or hide the day panel"
+msgstr "日別パネルの表示を切り替え"
+
+msgid "Show or hide the task panel"
+msgstr "タスクパネルの表示を切り替え"
+
+msgid "Zoom the message in"
+msgstr "メッセージを拡大"
+
+msgid "Zoom the message out"
+msgstr "メッセージを縮小"
+
+msgid "Reset the message zoom"
+msgstr "メッセージのズームをリセット"
+
+msgid "Show the status bar (also: long-press Refresh)"
+msgstr "ステータスバーを表示（「更新」の長押しでも可）"
+
+msgid "The number keys add and remove tags."
+msgstr "数字キーはタグの追加と削除に使います。"
+
+msgid "With Gmail keys, g and * start a two-key shortcut."
+msgstr ""
+"Gmail のキー操作では、g または * に続けて別のキーを押すとショートカットが使え"
+"ます。"
+
+msgid "Only a letter or a symbol can be a single-key shortcut."
+msgstr "単一キーのショートカットには、文字か記号だけを割り当てられます。"
+
+msgid "This key is not editable."
+msgstr "このキーは変更できません。"
+
+msgid "Text fields and the composer need this key."
+msgstr "このキーは入力欄やメッセージの作成画面で使います。"
 
 msgid "Later today ({time})"
 msgstr "今日中（{time}）"
@@ -6204,8 +7117,45 @@ msgstr ""
 "• xdg-desktop-portal を更新して再度ログインすると、リンクを直接開けるようにな"
 "ることがあります。"
 
-msgid "{name} · {current} of {total}"
-msgstr "{name} · {current} / {total}"
+msgid "Keep Folders"
+msgstr "フォルダー構成を維持する"
+
+msgid "Folders the account does not have are created."
+msgstr "アカウントにないフォルダーは新しく作成します。"
+
+msgid "it could not be read"
+msgstr "読み取れませんでした"
+
+msgid "Add Mail Files"
+msgstr "メールファイルを追加"
+
+msgid "Add Mail Folders"
+msgstr "メールフォルダーを追加"
+
+msgid "No messages"
+msgstr "メッセージがありません"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} 個のフォルダー"
+
+msgid "Import Mail"
+msgstr "メールをインポート"
+
+msgid "Add Files…"
+msgstr "ファイルを追加…"
+
+msgid ".eml, .msg and mbox files"
+msgstr ".eml、.msg、mbox 形式のファイル"
+
+msgid "Add Folders…"
+msgstr "フォルダーを追加…"
+
+msgid "Maildir folders, or folders of mail files"
+msgstr "Maildir 形式のフォルダー、またはメールファイルを含むフォルダー"
+
+msgid "Microsoft 365 and POP3 accounts cannot take imported mail."
+msgstr "Microsoft 365 と POP3 のアカウントにはメールをインポートできません。"
 
 msgid "To needs the field that holds the address, such as {{Email}}."
 msgstr ""
@@ -6410,6 +7360,12 @@ msgstr "転送済み"
 msgid "Snoozed until {when}"
 msgstr "{when} までスヌーズ中"
 
+msgid "Fold replies"
+msgstr "返信を折りたたむ"
+
+msgid "Show replies"
+msgstr "返信を表示"
+
 msgid "In {folder}"
 msgstr "{folder} 内"
 
@@ -6448,6 +7404,9 @@ msgstr "コピーしました"
 msgid "Puts the code on the clipboard"
 msgstr "コードをクリップボードにコピー"
 
+msgid "Not sent:"
+msgstr "送信できませんでした："
+
 msgid "The actions above the list apply to all of them."
 msgstr "一覧の上にある操作は、選択したすべての項目に適用されます。"
 
@@ -6475,11 +7434,6 @@ msgstr "一致なし"
 msgid "{cur} of {total}"
 msgstr "{cur} / {total}"
 
-msgid "Message zoom. Click or press Ctrl+0 to go back to the default."
-msgstr ""
-"メッセージの表示倍率です。クリックするか Ctrl+0 を押すと、既定の倍率に戻りま"
-"す。"
-
 msgid ""
 "Show this message in light or dark mode. Other messages are not affected."
 msgstr ""
@@ -6501,6 +7455,14 @@ msgstr "リーダービュー"
 #. fade it against the app's instead.
 msgid "Loading…"
 msgstr "読み込み中…"
+
+msgid "Message zoom. Click or press Ctrl+0 to go back to the default."
+msgstr ""
+"メッセージの表示倍率です。クリックするか Ctrl+0 を押すと、既定の倍率に戻りま"
+"す。"
+
+msgid "Message zoom. Click to go back to the default."
+msgstr "メッセージの表示倍率。クリックすると既定の倍率に戻ります。"
 
 msgid "Show quoted text"
 msgstr "引用文を表示"
@@ -6653,11 +7615,11 @@ msgid "Key trusted."
 msgstr "この鍵を信頼するよう設定しました。"
 
 msgid ""
-"Generate a key of your own first (Settings → OpenPGP): trusting a key means "
-"signing it with yours."
+"Generate a key of your own first (Settings → Encryption): trusting a key "
+"means signing it with yours."
 msgstr ""
-"鍵を信頼するには、自分の鍵で相手の鍵に署名します。先に「設定」→「OpenPGP」で"
-"自分の鍵を生成してください。"
+"鍵を信頼するには、自分の鍵で相手の鍵に署名します。先に「設定」→「暗号化」で自"
+"分の鍵を生成してください。"
 
 msgid "From:"
 msgstr "差出人："
@@ -6702,7 +7664,7 @@ msgstr ""
 "それがあります。"
 
 msgid "Trust"
-msgstr "信頼する"
+msgstr "信頼"
 
 msgid "The sender’s key was taken from the message."
 msgstr "メッセージから差出人の鍵を取得しました。"
@@ -6713,8 +7675,12 @@ msgstr "差出人の鍵を取得してインポートしました。"
 msgid "The sender’s key was already in your keyring."
 msgstr "差出人の鍵はすでにキーリングにあります。"
 
-msgid "OpenPGP"
-msgstr "OpenPGP"
+msgid ""
+"Remote content is not loaded: nothing shows that the message was not altered "
+"on its way."
+msgstr ""
+"メッセージが配送中に改ざんされたかどうかを確認できないため、外部コンテンツを"
+"読み込みません。"
 
 msgid "Fetch Sender’s Key"
 msgstr "差出人の鍵を取得"
@@ -6799,6 +7765,12 @@ msgstr "購読を解除…"
 msgid "Opens the list’s unsubscribe page in your browser"
 msgstr "ブラウザーでリストの購読解除ページを開きます"
 
+msgid "Open Messages"
+msgstr "開いているメッセージ"
+
+msgid "Close Others"
+msgstr "ほかを閉じる"
+
 msgid "Clear All"
 msgstr "すべて消去"
 
@@ -6819,6 +7791,40 @@ msgstr ""
 msgid "Status bar ({n})"
 msgstr "ステータスバー（{n}）"
 
+msgid "Wrong passphrase. Try again."
+msgstr "パスフレーズが違います。もう一度入力してください。"
+
+msgid "Enter the passphrase of your key to decrypt this message."
+msgstr ""
+"このメッセージを復号するには、自分の鍵のパスフレーズを入力してください。"
+
+msgid "Enter the passphrase of your key to sign this message."
+msgstr ""
+"このメッセージに署名するには、自分の鍵のパスフレーズを入力してください。"
+
+msgid "Passphrase Needed"
+msgstr "パスフレーズが必要です"
+
+msgid "Unlock"
+msgstr "ロックを解除"
+
+msgid "Passphrase"
+msgstr "パスフレーズ"
+
+msgid "Remember passphrase"
+msgstr "パスフレーズを保存する"
+
+msgid "In the keyring. Whoever can unlock that can use the key."
+msgstr ""
+"キーリングに保存します。キーリングのロックを解除できる人は誰でもこの鍵を使え"
+"ます。"
+
+msgid "issued by {issuer}"
+msgstr "発行者：{issuer}"
+
+msgid "Page {page} of {pages}"
+msgstr "{page} / {pages} ページ"
+
 msgid "Paste the fingerprint they gave you"
 msgstr "相手から受け取ったフィンガープリントを貼り付けてください"
 
@@ -6828,6 +7834,118 @@ msgstr "フィンガープリントが一致しました。"
 msgid "The fingerprints do not match. Do not trust this key."
 msgstr "フィンガープリントが一致しません。この鍵を信頼しないでください。"
 
+msgid "Primary key"
+msgstr "主鍵"
+
+msgid "Subkey"
+msgstr "副鍵"
+
+msgid "created {date}"
+msgstr "作成日：{date}"
+
+msgid "expires {date}"
+msgstr "有効期限：{date}"
+
+msgid "expired {date}"
+msgstr "{date}に期限切れ"
+
+msgid "Not valid"
+msgstr "無効"
+
+msgid "secret key available"
+msgstr "秘密鍵あり"
+
+msgid "Fingerprint"
+msgstr "フィンガープリント"
+
+msgid "Copy Fingerprint"
+msgstr "フィンガープリントをコピー"
+
+msgid "Version"
+msgstr "バージョン"
+
+msgid "Sequoia’s key store"
+msgstr "Sequoia の鍵ストア"
+
+msgid "Sequoia’s certificate store"
+msgstr "Sequoia の証明書ストア"
+
+msgid "GnuPG"
+msgstr "GnuPG"
+
+msgid "Kept by"
+msgstr "管理元"
+
+msgid "User IDs"
+msgstr "ユーザー ID"
+
+msgid "Keys"
+msgstr "鍵"
+
+msgid "Key Details"
+msgstr "鍵の詳細"
+
+msgid "Forget Passphrase"
+msgstr "保存したパスフレーズを削除"
+
+msgid "gpgsm {version} found."
+msgstr "gpgsm {version} が見つかりました。"
+
+msgid "gpgsm was not found. Install it to sign and encrypt mail with S/MIME."
+msgstr ""
+"gpgsm が見つかりません。S/MIME でメールの署名と暗号化を行うには、gpgsm をイン"
+"ストールしてください。"
+
+msgid "No certificate of your own"
+msgstr "自分の証明書がありません"
+
+msgid "Import one with gpgsm --import."
+msgstr "gpgsm --import で証明書をインポートしてください。"
+
+msgid "Other People’s Certificates"
+msgstr "ほかの人の証明書"
+
+msgid "{n} certificate, from signed mail or a directory"
+msgid_plural "{n} certificates, from signed mail or a directory"
+msgstr[0] "署名付きメールまたはディレクトリから取得した証明書 {n} 件"
+
+msgid "2 years"
+msgstr "2年"
+
+msgid "1 year"
+msgstr "1年"
+
+msgid "5 years"
+msgstr "5年"
+
+msgid "Generate a Key"
+msgstr "鍵を生成"
+
+msgid ""
+"This will be kept in the GnuPG keyring. The passphrase is asked for when the "
+"key is used."
+msgstr ""
+"この鍵は GnuPG のキーリングに保存されます。鍵の使用時にパスフレーズを求められ"
+"ます。"
+
+msgid "Generate"
+msgstr "生成"
+
+msgid "Expires"
+msgstr "有効期限"
+
+msgid "Confirm passphrase"
+msgstr "パスフレーズの確認"
+
+msgid "The Passphrases Differ"
+msgstr "パスフレーズが一致しません"
+
+msgid "Type the same passphrase twice."
+msgstr "同じパスフレーズを2回入力してください。"
+
+msgid "Generating the key…"
+msgstr "鍵を生成中…"
+
 msgid "Ask Again"
 msgstr "もう一度確認する"
 
@@ -6835,16 +7953,10 @@ msgid "All keys"
 msgstr "すべての鍵"
 
 msgid "Not trusted"
-msgstr "未信頼"
+msgstr "信頼されていない"
 
 msgid "Expired or revoked"
 msgstr "期限切れまたは失効"
-
-msgid "expires {date}"
-msgstr "有効期限：{date}"
-
-msgid "expired {date}"
-msgstr "{date}に期限切れ"
 
 msgid "signs and encrypts"
 msgstr "署名と暗号化に対応"
@@ -6866,22 +7978,16 @@ msgid "Delete this key"
 msgstr "この鍵を削除"
 
 msgid "Trust…"
-msgstr "信頼する…"
+msgstr "信頼…"
 
 msgid "Remove this key"
 msgstr "この鍵を取り除く"
 
-msgid "2 years"
-msgstr "2年"
-
-msgid "1 year"
-msgstr "1年"
-
-msgid "5 years"
-msgstr "5年"
-
-msgid "GnuPG"
-msgstr "GnuPG"
+msgid ""
+"Each account chooses its key and whether it signs and encrypts by default."
+msgstr ""
+"アカウントごとに、使用する鍵と、既定で署名や暗号化を行うかどうかを設定できま"
+"す。"
 
 msgid "Finding keys"
 msgstr "鍵の検索"
@@ -6906,28 +8012,11 @@ msgstr "送信先のアドレスが keys.openpgp.org に伝わります。"
 msgid "Your keys"
 msgstr "自分の鍵"
 
-msgid ""
-"Your key signs what you send and opens what is encrypted to you. Share its "
-"public half with people who write to you."
-msgstr ""
-"自分の鍵は、送信するメールへの署名と、自分宛てに暗号化されたメールの復号に使"
-"います。メールを送ってくれる相手に公開鍵を共有してください。"
-
-msgid "Import…"
-msgstr "インポート…"
-
 msgid "Generate…"
 msgstr "生成…"
 
 msgid "Other people’s keys"
 msgstr "ほかの人の鍵"
-
-msgid ""
-"Keys you encrypt to and check signatures with. Check a fingerprint with its "
-"owner before trusting it."
-msgstr ""
-"相手へのメールの暗号化や、相手の署名の検証に使う鍵です。信頼する前に、所有者"
-"本人とフィンガープリントを照合してください。"
 
 msgid "Fetch by address…"
 msgstr "アドレスで取得…"
@@ -6941,6 +8030,13 @@ msgstr "暗号化に使用する未確認の鍵"
 msgid "Send Anyway stopped the warning for these keys."
 msgstr ""
 "「そのまま送信」を選択したため、これらの鍵については警告を表示しません。"
+
+msgid ""
+"Your certificates, kept by gpgsm. Each account turns on S/MIME signing in "
+"its settings."
+msgstr ""
+"gpgsm が管理する自分の証明書です。S/MIME 署名は各アカウントの設定で有効にでき"
+"ます。"
 
 msgid "No keys from other people yet."
 msgstr "ほかの人の鍵はまだありません。"
@@ -6966,37 +8062,6 @@ msgstr "鍵を生成できませんでした：{e}"
 
 msgid "No key found: {e}"
 msgstr "鍵が見つかりませんでした：{e}"
-
-msgid "Generate a Key"
-msgstr "鍵を生成"
-
-msgid ""
-"This will be kept in the GnuPG keyring. The passphrase is asked for when the "
-"key is used."
-msgstr ""
-"この鍵は GnuPG のキーリングに保存されます。鍵の使用時にパスフレーズを求められ"
-"ます。"
-
-msgid "Generate"
-msgstr "生成"
-
-msgid "Expires"
-msgstr "有効期限"
-
-msgid "Passphrase"
-msgstr "パスフレーズ"
-
-msgid "Confirm passphrase"
-msgstr "パスフレーズの確認"
-
-msgid "The Passphrases Differ"
-msgstr "パスフレーズが一致しません"
-
-msgid "Type the same passphrase twice."
-msgstr "同じパスフレーズを2回入力してください。"
-
-msgid "Generating the key…"
-msgstr "鍵を生成中…"
 
 msgid "Import Key"
 msgstr "鍵をインポート"
@@ -7312,6 +8377,9 @@ msgstr "リーダービューをオン"
 msgid "Reader View off"
 msgstr "リーダービューをオフ"
 
+msgid "Ctrl+0 returns to the default."
+msgstr "Ctrl+0 で既定の倍率に戻ります。"
+
 msgid "Needs Sushi, the GNOME file previewer."
 msgstr "GNOME のファイルプレビューアー Sushi が必要です。"
 
@@ -7342,6 +8410,16 @@ msgstr ""
 
 msgid "Add a word"
 msgstr "単語を追加"
+
+msgid ""
+"Off leaves only the unified section. Toggle with Ctrl+Shift+A or the main "
+"menu."
+msgstr ""
+"オフにすると統合セクションだけを表示します。Ctrl+Shift+A またはメインメニュー"
+"で切り替えられます。"
+
+msgid "Off leaves only the unified section."
+msgstr "オフにすると、統合セクションのみを表示します。"
 
 msgid "Top of the sidebar"
 msgstr "サイドバーの上部"
@@ -7382,6 +8460,9 @@ msgstr "一覧の上部"
 msgid "Bottom of the list"
 msgstr "一覧の下部"
 
+msgid "Under the text"
+msgstr "テキストの下"
+
 msgid "Theme"
 msgstr "テーマ"
 
@@ -7395,6 +8476,9 @@ msgstr "{percent}%"
 
 msgid "Software"
 msgstr "ソフトウェア"
+
+msgid "F11 switches fullscreen on and off."
+msgstr "F11 で全画面表示を切り替えられます。"
 
 msgid "A year"
 msgstr "1年"
@@ -7431,6 +8515,54 @@ msgstr "クラウドストレージにアップロードしてリンクを挿入
 
 msgid "System default"
 msgstr "システムの既定値"
+
+msgid "Restore Defaults"
+msgstr "既定値に戻す"
+
+#. Above every group, as it is about them all.
+msgid ""
+"Click an action to give it a single key, or one held with Ctrl or Alt. The "
+"arrow keys, the number keys for tags and the composer’s keys are not "
+"editable."
+msgstr ""
+"操作をクリックすると、単一キーまたは Ctrl や Alt と組み合わせたキーを割り当て"
+"られます。矢印キー、タグ用の数字キー、作成画面のキーは変更できません。"
+
+msgid "Restore Default"
+msgstr "既定値に戻す"
+
+msgid "Press a key for “{action}”. Backspace removes {key}."
+msgstr ""
+"「{action}」に割り当てるキーを押してください。Backspace で {key} の割り当てを"
+"解除できます。"
+
+msgid "Press a key for “{action}”."
+msgstr "「{action}」に割り当てるキーを押してください。"
+
+msgid "Set Shortcut"
+msgstr "ショートカットを設定"
+
+msgid "Remove Key"
+msgstr "割り当てを解除"
+
+msgid "Replace"
+msgstr "置き換える"
+
+msgid ""
+"{key} is already the key for “{action}”. Press Return to replace it, or "
+"press another key."
+msgstr ""
+"{key} はすでに「{action}」に割り当てられています。割り当てを置き換えるには "
+"Enter キーを押してください。別のキーを押して選び直すこともできます。"
+
+msgid "Restore the Default Shortcuts?"
+msgstr "ショートカットを既定値に戻しますか？"
+
+msgid "Every key changed here goes back to its default."
+msgstr "ここで変更したキーの割り当てをすべて既定値に戻します。"
+
+msgid "Restore"
+msgstr "既定値に戻す"
 
 msgid "Filters"
 msgstr "フィルター"
@@ -7512,6 +8644,10 @@ msgstr "まだダウンロードしていないメールも見つけられます
 msgid "Read attachments"
 msgstr "添付ファイルの閲覧"
 
+msgid "Agents can also save copies, which are kept for a day."
+msgstr ""
+"エージェントは添付ファイルのコピーも保存できます。コピーは1日間保管されます。"
+
 msgid "Prepare messages"
 msgstr "メッセージの作成"
 
@@ -7526,9 +8662,6 @@ msgstr "タグの追加と削除"
 
 msgid "Move and archive"
 msgstr "移動とアーカイブ"
-
-msgid "Move to Trash"
-msgstr "ごみ箱に移動"
 
 msgid "See open conversation"
 msgstr "開いているスレッドの閲覧"
@@ -7589,9 +8722,6 @@ msgstr "ごみ箱と迷惑メールを除くすべてのフォルダー。"
 msgid "Trash and Junk are hidden until you allow them."
 msgstr "ごみ箱と迷惑メールは、許可するまで非表示です。"
 
-msgid "Restore Defaults"
-msgstr "既定値に戻す"
-
 msgid "Reset Permissions?"
 msgstr "権限をリセットしますか？"
 
@@ -7634,11 +8764,23 @@ msgstr "オフにすると、スレッド内のメッセージは閲覧ペイン
 msgid "Expand conversations by default"
 msgstr "既定でスレッドを展開する"
 
+msgid "Show replies as a tree"
+msgstr "返信をツリー形式で表示する"
+
+msgid "In the one-line list, under the message each one answers."
+msgstr "1行表示で、各返信を返信元のメッセージの下に表示します。"
+
 msgid "Show your own replies in the message list"
 msgstr "メッセージ一覧に自分の返信を表示する"
 
 msgid "Off shows the last message that arrived."
 msgstr "オフにすると、最後に届いたメッセージが表示されます。"
+
+msgid "Move conversations up when you reply"
+msgstr "返信したスレッドを一覧の上部に移動する"
+
+msgid "Only when sorted newest first."
+msgstr "新しい順に並べている場合にのみ有効です。"
 
 msgid "Show all senders"
 msgstr "差出人を全員表示する"
@@ -7694,6 +8836,13 @@ msgid ""
 msgstr ""
 "集中モードでは、メッセージ一覧と閲覧ペインにこのページの設定が適用されます。"
 "Ctrl+Shift+F またはメインメニューで有効にできます。"
+
+msgid ""
+"While it is on, the message list and the reader follow this page in place of "
+"their own settings."
+msgstr ""
+"オンにすると、メッセージ一覧と閲覧ペインには個別の設定よりもこのページの設定"
+"が優先されます。"
 
 msgid "Start in Focus Mode"
 msgstr "集中モードで起動する"
@@ -7818,9 +8967,6 @@ msgstr "通知からコピーした後の動作"
 msgid "Leave as is"
 msgstr "何もしない"
 
-msgid "Mark as read"
-msgstr "既読にする"
-
 msgid "Ignore senders (addresses or domains)"
 msgstr "通知しない差出人（アドレスまたはドメイン）"
 
@@ -7838,6 +8984,9 @@ msgstr "オフにするとプレビューもダウンロードしません。"
 
 msgid "Group by date"
 msgstr "日付別にまとめる"
+
+msgid "Show Recently Read button"
+msgstr "「最近読んだメッセージ」ボタンを表示する"
 
 msgid "Avatars and Tags"
 msgstr "アバターとタグ"
@@ -7895,11 +9044,14 @@ msgstr ""
 "スワイプが途中で止まるときは感度を上げてください。マウスでのドラッグには影響"
 "しません。"
 
-msgid "Hover Actions"
-msgstr "ポインターを重ねたときの操作"
+msgid "Show actions in the message list"
+msgstr "メッセージ一覧に操作ボタンを表示する"
 
-msgid "Show actions on hover"
-msgstr "ポインターを重ねたときに操作ボタンを表示する"
+msgid "Only on hover"
+msgstr "ポインターを重ねたときのみ"
+
+msgid "Position"
+msgstr "表示位置"
 
 msgid "Columns"
 msgstr "列"
@@ -7980,18 +9132,17 @@ msgstr "クラシックレイアウト"
 msgid "Show accounts"
 msgstr "アカウントを表示する"
 
-msgid ""
-"Off leaves only the unified section. Toggle with Ctrl+Shift+A or the main "
-"menu."
-msgstr ""
-"オフにすると統合セクションだけを表示します。Ctrl+Shift+A またはメインメニュー"
-"で切り替えられます。"
-
 msgid "Show New Message button"
 msgstr "「新規メッセージ」ボタンを表示する"
 
 msgid "Refresh button position"
 msgstr "更新ボタンの位置"
+
+msgid "Show folders on long press in rail"
+msgstr "アイコンバーで長押ししてフォルダーを表示する"
+
+msgid "Disabled when sidebar is expanded"
+msgstr "サイドバーを展開しているときは無効です"
 
 msgid "Open at startup"
 msgstr "起動時に開く"
@@ -8089,6 +9240,12 @@ msgid "The items below start folded up in the rail. Long-press to open one."
 msgstr ""
 "以下の項目はアイコンバー内で折りたたんで表示します。長押しすると開きます。"
 
+msgid "Disabled when classic layout is enabled"
+msgstr "クラシックレイアウトでは使用できません"
+
+msgid "Disabled when standard layout is enabled"
+msgstr "標準レイアウトでは使用できません"
+
 msgid ""
 "Inside the Flatpak sandbox, links open through the desktop’s chooser. With "
 "“Ask each time”, it asks for a browser per link and can remember the answer."
@@ -8129,15 +9286,22 @@ msgstr ""
 msgid "Could Not Install the Extension"
 msgstr "拡張機能をインストールできませんでした"
 
-msgid "Remove Downloaded Mail?"
-msgstr "ダウンロードしたメールを削除しますか？"
-
 msgid ""
 "Mail and attachments on this computer are removed and fetched again when "
 "opened. Nothing on the server changes."
 msgstr ""
 "このコンピューターに保存したメールと添付ファイルを削除し、次に開くときに再取"
 "得します。サーバー上のデータは保持されます。"
+
+msgid ""
+"Mail in the folders of a POP3 account, other than the inbox, is kept: it may "
+"no longer be on the server."
+msgstr ""
+"POP3 アカウントの受信トレイ以外のフォルダーにあるメールは、サーバーに残ってい"
+"ない可能性があるため保持します。"
+
+msgid "Remove Downloaded Mail?"
+msgstr "ダウンロードしたメールを削除しますか？"
 
 msgid "Could Not Remove the Extension"
 msgstr "拡張機能を削除できませんでした"
@@ -8175,14 +9339,17 @@ msgstr "システムの言語（{language}）"
 msgid "Forget this word"
 msgstr "この単語を辞書から削除"
 
+msgid "The picture could not be read."
+msgstr "画像を読み取れませんでした。"
+
+msgid "Could Not Print"
+msgstr "印刷できませんでした"
+
 msgid "Print Message"
 msgstr "メッセージを印刷"
 
 msgid "No PDF writer is available on this system"
 msgstr "このシステムでは PDF を作成できません"
-
-msgid "Page {page} of {pages}"
-msgstr "{page} / {pages} ページ"
 
 msgid "Save as PDF…"
 msgstr "PDF として保存…"
@@ -8217,6 +9384,9 @@ msgstr "文法チェックに失敗しました：{error}"
 msgid "No suggestions"
 msgstr "候補なし"
 
+msgid "Remove Link"
+msgstr "リンクを解除"
+
 msgid "Spelling Language"
 msgstr "スペルチェックの言語"
 
@@ -8231,15 +9401,6 @@ msgstr "見出し3"
 
 msgid "Preformatted"
 msgstr "整形済み"
-
-msgid "Bold"
-msgstr "太字"
-
-msgid "Italic"
-msgstr "斜体"
-
-msgid "Underline"
-msgstr "下線"
 
 msgid "Strikethrough"
 msgstr "取り消し線"
@@ -8308,70 +9469,69 @@ msgid "Insert"
 msgstr "挿入"
 
 msgid "Could not read the task lists: {e}"
-msgstr ""
+msgstr "タスクリストを読み込めませんでした：{e}"
 
+#. Never narrower than All Tasks: the panel is held wide enough for it
+#. and every button beside it, and a longer name shortens instead.
 msgid "All Tasks"
-msgstr ""
+msgstr "すべてのタスク"
 
 msgid "Next due {date}"
-msgstr ""
+msgstr "次の期限は {date} です"
 
 msgid "Task completed"
-msgstr ""
+msgstr "タスクを完了しました"
+
+msgid "Task moved"
+msgstr "タスクを移動しました"
 
 msgid "Task deleted"
-msgstr ""
+msgstr "タスクを削除しました"
 
-msgid "Overdue"
-msgstr ""
+msgid "Task Lists"
+msgstr "タスクリスト"
+
+msgid "Show Only This List"
+msgstr "このリストだけを表示"
+
+msgid "Task Lists: {n} hidden"
+msgid_plural "Task Lists: {n} hidden"
+msgstr[0] "タスクリスト：{n}個を非表示"
 
 msgid "This Week"
-msgstr ""
-
-msgid "No Due Date"
-msgstr ""
+msgstr "今週"
 
 msgid "Completed ({n})"
-msgstr ""
-
-msgid "Mark as Not Completed"
-msgstr ""
-
-msgid "Mark as Completed"
-msgstr ""
+msgstr "完了済み（{n}件）"
 
 msgid "Add to {list}"
-msgstr ""
+msgstr "{list} に追加"
 
 msgid "A day in the text sets the due date: “Pay rent on Friday”."
-msgstr ""
+msgstr "「Pay rent on Friday」のように曜日を含めると、期限を設定できます。"
 
 msgid "No Task Lists"
-msgstr ""
+msgstr "タスクリストがありません"
 
 msgid ""
 "Sign in to Google, Microsoft 365 or Nextcloud in GNOME Online Accounts, with "
 "Calendar switched on."
 msgstr ""
+"GNOMEオンラインアカウントで Google、Microsoft 365、Nextcloud のいずれかにログ"
+"インし、カレンダーを有効にしてください。"
+
+msgid "Every Task List Hidden"
+msgstr "すべてのタスクリストが非表示です"
 
 msgid "No Tasks"
-msgstr ""
-
-msgid "Due Today"
-msgstr ""
-
-msgid "Due Tomorrow"
-msgstr ""
-
-msgid "Due in a Week"
-msgstr ""
+msgstr "タスクがありません"
 
 msgid "Delete “{task}”?"
-msgstr ""
+msgstr "「{task}」を削除しますか？"
 
 msgid "Its subtask is deleted too."
 msgid_plural "Its {n} subtasks are deleted too."
-msgstr[0] ""
+msgstr[0] "サブタスクも{n}件削除されます。"
 
 msgid "Show or hide favorites"
 msgstr "お気に入りの表示を切り替え"
@@ -8427,11 +9587,11 @@ msgstr "お気に入りから削除"
 msgid "Add to Favorites"
 msgstr "お気に入りに追加"
 
-msgid "Apply Filters"
-msgstr "フィルターを適用"
-
 msgid "Edit Filter…"
 msgstr "フィルターを編集…"
+
+msgid "Delete Old Messages…"
+msgstr "古いメッセージを削除…"
 
 msgid "Rename Folder…"
 msgstr "フォルダー名を変更…"
@@ -8487,15 +9647,174 @@ msgstr "スマートフォルダーを編集…"
 msgid "Delete Smart Folder…"
 msgstr "スマートフォルダーを削除…"
 
+msgid "Downloads"
+msgstr "ダウンロード"
+
+msgid "Music"
+msgstr "音楽"
+
+msgid "Videos"
+msgstr "動画"
+
+msgid "Projects"
+msgstr "プロジェクト"
+
+msgid "Envelope"
+msgstr "封筒"
+
+msgid "Paper plane"
+msgstr "紙飛行機"
+
+msgid "Paperclip"
+msgstr "クリップ"
+
+msgid "Important"
+msgstr "重要"
+
+msgid "Bookmark"
+msgstr "ブックマーク"
+
+msgid "Conversation"
+msgstr "会話"
+
+#. People and places.
+msgid "Person"
+msgstr "人"
+
+msgid "People"
+msgstr "人々"
+
+msgid "Heart"
+msgstr "ハート"
+
+msgid "Smile"
+msgstr "笑顔"
+
+msgid "Network"
+msgstr "ネットワーク"
+
+msgid "Globe"
+msgstr "地球"
+
+msgid "Airplane"
+msgstr "飛行機"
+
+msgid "Travel"
+msgstr "旅行"
+
+msgid "Food"
+msgstr "食べ物"
+
+msgid "Nature"
+msgstr "自然"
+
+msgid "Activities"
+msgstr "アクティビティ"
+
+msgid "Games"
+msgstr "ゲーム"
+
+msgid "Bell"
+msgstr "ベル"
+
+#. Work and things.
+msgid "Document"
+msgstr "文書"
+
+msgid "Spreadsheet"
+msgstr "スプレッドシート"
+
+msgid "Presentation"
+msgstr "プレゼンテーション"
+
+msgid "Pencil"
+msgstr "鉛筆"
+
+msgid "Book"
+msgstr "本"
+
+msgid "Certificate"
+msgstr "証明書"
+
+msgid "Package"
+msgstr "パッケージ"
+
+msgid "Printer"
+msgstr "プリンター"
+
+msgid "Code"
+msgstr "コード"
+
+msgid "Terminal"
+msgstr "端末"
+
+msgid "Engineering"
+msgstr "工学"
+
+msgid "Science"
+msgstr "科学"
+
+msgid "Puzzle"
+msgstr "パズル"
+
+msgid "Light bulb"
+msgstr "電球"
+
+msgid "Computer"
+msgstr "コンピューター"
+
+msgid "Camera"
+msgstr "カメラ"
+
+msgid "Picture"
+msgstr "画像"
+
+msgid "Music note"
+msgstr "音符"
+
+msgid "Cloud"
+msgstr "雲"
+
+msgid "Sun"
+msgstr "太陽"
+
+msgid "Moon"
+msgstr "月"
+
+#. Signs.
+msgid "Shield"
+msgstr "盾"
+
+msgid "Lock"
+msgstr "南京錠"
+
+msgid "Key"
+msgstr "キー"
+
+msgid "Verified"
+msgstr "確認済み"
+
+msgid "Check mark"
+msgstr "チェックマーク"
+
+msgid "Information"
+msgstr "情報"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Question"
+msgstr "疑問符"
+
+msgid "Symbols"
+msgstr "記号"
+
 msgid ""
 "Uses a translation service under your own key. A message’s text is sent only "
 "when you translate it."
 msgstr ""
 "自分のキーで翻訳サービスを利用します。メッセージの本文は、翻訳を実行したとき"
 "だけ送信されます。"
-
-msgid "Key"
-msgstr "キー"
 
 msgid "Region (empty for a global resource)"
 msgstr "リージョン（グローバルリソースの場合は空欄）"
@@ -8717,17 +10036,30 @@ msgstr ""
 "キーリングから {email} のパスワードを読み取れませんでした（{e}）。次回接続時"
 "に再試行します。"
 
-msgid "The draft is not an OpenPGP message."
-msgstr "この下書きは OpenPGP メッセージではありません。"
+msgid "Could not send “{subject}”: {e}. It is in the Outbox."
+msgstr ""
+"「{subject}」を送信できませんでした（{e}）。メッセージは送信トレイにありま"
+"す。"
+
+msgid "Still could not send “{subject}”: {e}"
+msgstr "再試行しても「{subject}」を送信できませんでした：{e}"
+
+msgid ""
+"An encrypted message with Bcc recipients is sent from the Outbox, which "
+"could not be opened."
+msgstr "Bcc を含む暗号化メールの送信に必要な送信トレイを開けませんでした。"
+
+msgid "The draft is not an encrypted message."
+msgstr "この下書きは暗号化されていません。"
 
 msgid "The draft could not be decrypted."
 msgstr "下書きを復号できませんでした。"
 
 msgid ""
-"no OpenPGP key of your own for {addr}; generate one in Settings → OpenPGP"
+"no OpenPGP key of your own for {addr}; generate one in Settings → Encryption"
 msgstr ""
-"{addr} 用の自分の OpenPGP 鍵がありません。「設定 → OpenPGP」で作成してくださ"
-"い"
+"{addr} 用の自分の OpenPGP 鍵がありません。「設定」→「暗号化」で鍵を生成してく"
+"ださい"
 
 msgid ""
 "No S/MIME certificate for {address}. Import one with gpgsm, or turn off Sign "
@@ -8736,11 +10068,14 @@ msgstr ""
 "{address} の S/MIME 証明書がありません。gpgsm でインポートするか、「送信」メ"
 "ニューで「S/MIME で署名」をオフにしてください。"
 
-msgid "The S/MIME certificate for {address} has been revoked."
-msgstr "{address} の S/MIME 証明書は失効しています。"
-
-msgid "The S/MIME certificate for {address} has expired."
-msgstr "{address} の S/MIME 証明書は有効期限が切れています。"
+msgid ""
+"The S/MIME certificate for {address} has no private key. Import the "
+"certificate together with its key (a .p12 or .pfx file) with gpgsm, or turn "
+"off Sign with S/MIME in the Send menu."
+msgstr ""
+"{address} の S/MIME 証明書に対応する秘密鍵がありません。gpgsm で証明書と秘密"
+"鍵を含む .p12 または .pfx ファイルをインポートするか、「送信」メニューで「S/"
+"MIME で署名」をオフにしてください。"
 
 msgid ""
 "The S/MIME certificate for {address} is not trusted. Add its root "
@@ -8825,12 +10160,25 @@ msgstr "添付ファイルを削除中…"
 msgid "Could not remove the attachment: {e}"
 msgstr "添付ファイルを削除できませんでした：{e}"
 
+#. Signed in through Hylki's own Microsoft app (#329) rather
+#. than GNOME Online Accounts: it is Hylki's sign-in to renew.
 msgid ""
-"Microsoft did not accept the saved sign-in for {email}. Open Hylki’s "
-"Settings → Mail Accounts and sign in to it again."
+"Microsoft did not accept the saved sign-in for {email} ({reason}). Open "
+"Hylki’s Settings → Mail Accounts and sign in to it again."
 msgstr ""
-"Microsoft は {email} の保存済みのサインイン情報を受け付けませんでした。Hylki "
-"の「設定 → メールアカウント」で再度サインインしてください。"
+"Microsoft は {email} の保存済みのサインイン情報を受け付けませんでした"
+"（{reason}）。Hylki の「設定」→「メールアカウント」で再度サインインしてくださ"
+"い。"
+
+#. Nothing wrong with the sign-in: the network or the keyring
+#. was not ready, at login most often (#790). The bar clears
+#. at the next sync that gets through.
+msgid ""
+"Could not renew the sign-in for {email} ({reason}). Hylki tries again at the "
+"next sync."
+msgstr ""
+"{email} のサインイン情報を更新できませんでした（{reason}）。次回の同期時に再"
+"試行します。"
 
 msgid "The attachment is no longer in the message on the server"
 msgstr "サーバー上のメッセージにこの添付ファイルはもうありません"
@@ -8841,9 +10189,6 @@ msgid ""
 msgstr ""
 "このアカウントには {address} を差出人として送信する権限がありません。この権限"
 "は組織が Exchange で付与します。"
-
-msgid "Still could not send “{subject}”: {e}"
-msgstr "再試行しても「{subject}」を送信できませんでした：{e}"
 
 msgid "Could not load source: {e}"
 msgstr "ソースを読み込めませんでした：{e}"
@@ -8968,9 +10313,6 @@ msgstr ""
 msgid "Could not import {path}: {e}"
 msgstr "{path} をインポートできませんでした：{e}"
 
-msgid "Importing {done} of {total} messages…"
-msgstr "メッセージをインポート中… {done} / {total} 通"
-
 msgid "A folder by that name already exists"
 msgstr "同じ名前のフォルダーがすでにあります"
 
@@ -8994,15 +10336,6 @@ msgid "Reading {n} message…"
 msgid_plural "Reading {n} messages…"
 msgstr[0] "{n} 通のメッセージを読み込み中…"
 
-#. Nothing failed: the message waits for the network, which the
-#. Refresh button already shows is down (#442).
-msgid ""
-"No network connection. The message is in the Outbox and will be sent when "
-"the connection is back."
-msgstr ""
-"ネットワークに接続していません。メッセージは送信トレイにあり、再接続時に送信"
-"されます。"
-
 #. A merge's message the server would not take: retrying will
 #. not help unless it is edited, or the server's limit resets.
 msgid "Send failed: {e}. The message is in the Outbox."
@@ -9017,6 +10350,13 @@ msgstr ""
 
 msgid "Send failed: {e}"
 msgstr "送信できませんでした：{e}"
+
+msgid ""
+"No network connection. The message is in the Outbox and will be sent when "
+"the connection is back."
+msgstr ""
+"ネットワークに接続していません。メッセージは送信トレイにあり、再接続時に送信"
+"されます。"
 
 msgid "“{subject}” will be sent {when}"
 msgstr "「{subject}」は {when} に送信されます"
@@ -9158,8 +10498,8 @@ msgstr "フィルターを追加…"
 msgid "Run every filter over the mail already in your inboxes"
 msgstr "すべての受信トレイで受信済みメールにすべてのフィルターを適用します"
 
-msgid "Keys are managed under OpenPGP in the sidebar."
-msgstr "鍵はサイドバーの「OpenPGP」で管理します。"
+msgid "Keys are managed under Encryption in the sidebar."
+msgstr "鍵はサイドバーの「暗号化」で管理できます。"
 
 msgid "Automatic uses the key whose address matches."
 msgstr "「自動」では、アドレスが一致する鍵を使います。"
@@ -9188,14 +10528,28 @@ msgstr "既定で暗号化する"
 msgid "Mail to people who ask for the same is encrypted."
 msgstr "同じく暗号化を希望する相手へのメールを暗号化します。"
 
-msgid "S/MIME"
-msgstr "S/MIME"
-
-msgid "Certificates are managed with gpgsm."
-msgstr "証明書は gpgsm で管理します。"
+msgid "Certificates are listed under Encryption in the sidebar."
+msgstr "証明書の一覧はサイドバーの「暗号化」で確認できます。"
 
 msgid "The Send menu turns it off for one message."
 msgstr "個別のメッセージでは「送信」メニューでオフにできます。"
+
+msgid "Encrypt when possible"
+msgstr "可能な場合は暗号化する"
+
+msgid "When every recipient has a certificate."
+msgstr "すべての宛先に証明書がある場合に暗号化します。"
+
+msgid ""
+"Certificates come with signed mail. An organization’s LDAP directory can "
+"have more, for example at {address}. It is told the addresses you write to."
+msgstr ""
+"証明書は署名付きメールに含まれます。組織の LDAP ディレクトリ（例：{address}）"
+"からも取得できる場合があります。検索時に宛先のメールアドレスをディレクトリに"
+"送信します。"
+
+msgid "Certificate directory"
+msgstr "証明書ディレクトリ"
 
 msgid "GNOME Online Account"
 msgstr "GNOME オンラインアカウント"
@@ -9296,9 +10650,6 @@ msgstr "丸いアイコンに表示するもの"
 
 msgid "Initials or emoji"
 msgstr "イニシャルまたは絵文字"
-
-msgid "Picture"
-msgstr "画像"
 
 msgid "Emoji"
 msgstr "絵文字"
@@ -9498,6 +10849,15 @@ msgstr "タグを追加…"
 msgid "Look through every mailbox for tags other clients have set"
 msgstr "すべてのメールボックスで、他のメールアプリが設定したタグを探す"
 
+msgid "Older version"
+msgstr "1つ前のバージョン"
+
+msgid "Newer version"
+msgstr "1つ後のバージョン"
+
+msgid "Version {n} of {total}"
+msgstr "バージョン {n} / {total}"
+
 msgid "Its sign-in and its Calendar switch are in GNOME Settings."
 msgstr "サインインと「カレンダー」の切り替えは GNOME 設定で行います。"
 
@@ -9519,6 +10879,15 @@ msgid "Evolution Data Server keeps it; its sign-in is changed in Evolution."
 msgstr ""
 "Evolution Data Server が管理しています。サインイン情報は Evolution で変更でき"
 "ます。"
+
+msgid "Kept on this computer"
+msgstr "このコンピューターに保存"
+
+msgid "Switched off, a calendar is gone from the calendar's list too."
+msgstr "オフにしたカレンダーは、カレンダーの一覧にも表示されなくなります。"
+
+msgid "Shown from {place}"
+msgstr "表示元：{place}"
 
 msgid "Add Account"
 msgstr "アカウントを追加"
@@ -9566,6 +10935,9 @@ msgstr "これらのアカウントのカレンダーはまだ追加されてい
 
 msgid "Show its calendars"
 msgstr "このアカウントのカレンダーを表示"
+
+msgid "Show its calendars and task lists"
+msgstr "このアカウントのカレンダーとタスクリストを表示"
 
 msgid "A CardDAV account in Settings → Contacts"
 msgstr "「設定 → 連絡先」にある CardDAV アカウント"
@@ -9710,9 +11082,6 @@ msgstr ""
 msgid "Line above the quoted message"
 msgstr "引用文の上に入れる行"
 
-msgid "Restore Default"
-msgstr "既定値に戻す"
-
 msgid "Send new messages from"
 msgstr "新規メッセージの送信元"
 
@@ -9785,8 +11154,8 @@ msgstr "アプリの再起動後に反映されます。"
 msgid "Conversations mark each message as it comes into view."
 msgstr "スレッド内では、画面に表示されたメッセージから順に既読にします。"
 
-msgid "Ctrl+0 returns to the default."
-msgstr "Ctrl+0 で既定の倍率に戻ります。"
+msgid "Mark as read when moved to Trash"
+msgstr "ごみ箱に移動したときに既読にする"
 
 msgid "Scale wide messages to fit the reading pane"
 msgstr "幅の広いメッセージを閲覧ペインに収める"
@@ -9796,6 +11165,13 @@ msgstr "個別のメッセージをカード形式で表示する"
 
 msgid "Off fills the pane edge to edge."
 msgstr "オフにすると、閲覧ペインの幅いっぱいに表示します。"
+
+msgid "Open messages in one window"
+msgstr "複数のメッセージを1つのウィンドウで開く"
+
+msgid "A sidebar switches between them. Off opens a window for each."
+msgstr ""
+"サイドバーで切り替えます。オフにすると1通ずつ別のウィンドウで開きます。"
 
 msgid "Find bar position"
 msgstr "検索バーの位置"
@@ -9924,9 +11300,6 @@ msgstr "ウィンドウを表示せずに起動します。"
 
 msgid "Start fullscreen"
 msgstr "全画面で起動する"
-
-msgid "F11 switches fullscreen on and off."
-msgstr "F11 で全画面表示を切り替えられます。"
 
 msgid "Show a tray icon"
 msgstr "トレイアイコンを表示する"
@@ -10066,14 +11439,8 @@ msgstr "送信時にこのサイズに再圧縮する"
 msgid "Paste with Formatting"
 msgstr "書式を保持して貼り付け"
 
-msgid "Paste as Plain Text"
-msgstr "プレーンテキストとして貼り付け"
-
 msgid "Cut"
 msgstr "切り取り"
-
-msgid "Insert Emoji"
-msgstr "絵文字を挿入"
 
 msgid "Email Client"
 msgstr "メールクライアント"

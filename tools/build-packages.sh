@@ -105,7 +105,7 @@ build_deb() {
             "$DEB_IMAGE" \
             sh -euc '
                 mkdir -p /build
-                tar -C /src --exclude=./target --exclude=./temp --exclude=./.git \
+                tar -C /src --exclude=./target --exclude="./target-*" --exclude=./temp --exclude=./.git --exclude=./.claude \
                             --exclude=./dist --exclude=./packaging/out \
                             --exclude=./.flatpak-builder -cf - . \
                     | tar -C /build -xf -
@@ -190,7 +190,7 @@ Architecture: $arch
 Maintainer: Hyprlab <hyprlab@proton.me>
 Installed-Size: $(du -sk --exclude=DEBIAN "$pkg" | cut -f1)
 Depends: $deps
-Recommends: gnome-keyring, gnupg, python3-nautilus
+Recommends: gnome-keyring, gnupg, gpgsm, python3-nautilus
 Conflicts: veem, vireo
 Replaces: veem, vireo
 Homepage: https://hylki.hyprlab.co

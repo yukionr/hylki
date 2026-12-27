@@ -4,6 +4,7 @@ use super::keys::{key_display, signing_key};
 use super::status::{parse_status, signature_verdict, trust_note, Outcome};
 use super::{available, run, Gpg};
 use crate::i18n::{i18n, i18n_f};
+use crate::mail::passphrase::{Locked, Purpose};
 use crate::models::{PgpSignature, PgpStatus, PgpTrust};
 
 /// The OpenPGP structure a raw message carries, if any.
@@ -137,7 +138,7 @@ pub(super) fn armored_block(text: &str, kind: &str) -> String {
 /// its first header up to, but not including, the CRLF that precedes the
 /// boundary delimiter. Found on the raw bytes, not through the parser, so
 /// nothing is re-encoded on the way.
-pub(super) fn signed_bytes(raw: &[u8], start: usize, boundary: &str) -> Option<Vec<u8>> {
+pub(in crate::mail) fn signed_bytes(raw: &[u8], start: usize, boundary: &str) -> Option<Vec<u8>> {
     if start >= raw.len() {
         return None;
     }
@@ -223,13 +224,13 @@ fn check_signer(status: &mut PgpStatus, gpg: &Gpg) {
 }
 
 /// Whether `from` is one of a key's user id addresses, ignoring case.
-pub(super) fn key_carries(addresses: &[String], from: &str) -> bool {
+pub(in crate::mail) fn key_carries(addresses: &[String], from: &str) -> bool {
     let from = from.trim();
     addresses.iter().any(|a| a.eq_ignore_ascii_case(from))
 }
 
 /// The From address of a raw message, lowercased ("" when it has none).
-fn from_address(raw: &[u8]) -> String {
+pub(in crate::mail) fn from_address(raw: &[u8]) -> String {
     use mail_parser::MessageParser;
     MessageParser::default()
         .parse(raw)
@@ -262,8 +263,12 @@ fn unwrap_shape(shape: Shape, _raw: &[u8], gpg: &Gpg) -> Unwrapped {
     }
     match shape {
         Shape::Encrypted { armored } | Shape::InlineEncrypted { armored } => {
-            let out = run(gpg, &["--decrypt"], &armored, None);
+            let (out, locked) =
+                super::run_with_key(gpg, Purpose::Decrypt, &["--decrypt"], &armored, |out| {
+                    super::keys::secret_key(gpg, super::prompt::wanted(&out.status_lines)?)
+                });
             let mut outcome = parse_status(&out.status_lines);
+            let not_given = locked == Some(Locked::NotGiven);
             let mut plaintext = out.stdout.clone();
             let mut by_found = false;
             // gpg decrypts mail signed with a key it cannot read (#759) and
@@ -294,7 +299,7 @@ fn unwrap_shape(shape: Shape, _raw: &[u8], gpg: &Gpg) -> Unwrapped {
             // Encrypted to a key of the user's in Sequoia's key store, which
             // gpg has no secret half for.
             let mut store_error = None;
-            if !outcome.decryption_ok {
+            if !outcome.decryption_ok && !not_given {
                 match super::v6::decrypt(gpg, &armored) {
                     Some(Ok((o, text, found))) => {
                         outcome = o;
@@ -331,10 +336,28 @@ fn unwrap_shape(shape: Shape, _raw: &[u8], gpg: &Gpg) -> Unwrapped {
             if by_found {
                 found_key_note(&signature, &outcome, &mut notes);
             }
+            let blocked = (!decrypted).then(|| super::agent_blocked(gpg)).flatten();
+            let fix_command = blocked.as_ref().map(|b| b.command.clone());
             if decrypted {
                 notes.insert(0, i18n("Decrypted with your key."));
+            } else if let Some(b) = blocked {
+                notes.insert(0, b.message);
+            } else if not_given {
+                // gpg names the key as one it has no secret for, which it
+                // does have.
+                notes.insert(
+                    0,
+                    i18n("The passphrase prompt was cancelled. Open the message again to decrypt it."),
+                );
             } else if let Some(e) = store_error {
                 notes.insert(0, e);
+            } else if locked == Some(Locked::CannotAsk) {
+                notes.insert(0, crate::mail::passphrase::cannot_ask());
+            } else if super::prompt::outcome(&out.status_lines)
+                == crate::mail::passphrase::Outcome::WrongPassphrase
+            {
+                // gpg counts it as a missing key too.
+                notes.insert(0, i18n("Wrong passphrase, so the message was not decrypted."));
             } else if let Some(k) = outcome.named_missing_key() {
                 notes.insert(
                     0,
@@ -368,6 +391,8 @@ fn unwrap_shape(shape: Shape, _raw: &[u8], gpg: &Gpg) -> Unwrapped {
                     signature,
                     notes,
                     subject,
+                    fix_command,
+                    passphrase_cancelled: not_given,
                     ..Default::default()
                 },
             }
@@ -496,7 +521,7 @@ fn found_key_note(signature: &PgpSignature, o: &Outcome, notes: &mut Vec<String>
 /// outside, so this is what the reader shows. A plain entity has no Subject
 /// of its own, so its presence is the signal; the `protected-headers` or
 /// `hp` flag is not required, as not every sender sets it.
-pub(super) fn protected_subject(entity: &[u8]) -> Option<String> {
+pub(in crate::mail) fn protected_subject(entity: &[u8]) -> Option<String> {
     use mail_parser::MessageParser;
     let parsed = MessageParser::default().parse(entity)?;
     let subject = parsed.subject()?.trim();
@@ -530,7 +555,7 @@ pub(crate) fn legacy_display_part(parsed: &mail_parser::Message) -> Option<usize
 
 /// Whether decrypted bytes are a MIME entity (headers first) rather than
 /// bare text.
-pub(super) fn looks_like_mime(bytes: &[u8]) -> bool {
+pub(in crate::mail) fn looks_like_mime(bytes: &[u8]) -> bool {
     let head = String::from_utf8_lossy(&bytes[..bytes.len().min(512)]);
     let first = head.lines().next().unwrap_or("");
     let lower = first.to_ascii_lowercase();
@@ -566,7 +591,7 @@ pub(super) fn protected_header_block(head: &str) -> bool {
 }
 
 /// Bare text as a `text/plain` entity the renderer understands.
-pub(super) fn text_entity(text: &[u8]) -> Vec<u8> {
+pub(in crate::mail) fn text_entity(text: &[u8]) -> Vec<u8> {
     let mut out =
         b"Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"
             .to_vec();

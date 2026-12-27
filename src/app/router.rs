@@ -16,6 +16,11 @@ impl AppModel {
     /// Hand `msg` to the module that handles it.
     pub(super) fn route(&mut self, msg: AppMsg, sender: ComponentSender<Self>) {
         match msg {
+            AppMsg::FromWorker { generation, msg } => {
+                if generation == self.worker_generation || super::worker_events::outlives_worker(&msg) {
+                    self.route(*msg, sender);
+                }
+            }
             // Building a composer holds the window a moment, longest the
             // first time in a session: the pointer turns busy, and that is
             // drawn before the build starts, so the key or click is seen to
@@ -57,6 +62,7 @@ impl AppModel {
             | AppMsg::SnoozedCount { .. }) => self.on_snooze(msg, sender),
             msg @ (AppMsg::ShowOutbox
             | AppMsg::OutboxItems { .. }
+            | AppMsg::OutboxDecrypted { .. }
             | AppMsg::EditCurrentOutbox
             | AppMsg::SendCurrentOutbox
             | AppMsg::SendDueScheduled
@@ -78,7 +84,7 @@ impl AppModel {
             | AppMsg::ToggleNotifications
             | AppMsg::StatusBarShown(..)) => self.on_notifications(msg, sender),
             msg @ (AppMsg::ShowCalendar
-            | AppMsg::ImportCalendarFile(..)
+            | AppMsg::ImportCalendar(..)
             | AppMsg::Calendar(..)) => self.on_calendar(msg, sender),
             msg @ (AppMsg::ToggleDayPanel
             | AppMsg::ToggleTaskPanel
@@ -93,7 +99,8 @@ impl AppModel {
             msg @ (AppMsg::UnifiedSelected(..)
             | AppMsg::AccountStarredSelected { .. }
             | AppMsg::StandInView
-            | AppMsg::FolderSelected { .. }) => self.on_navigation(msg, sender),
+            | AppMsg::FolderSelected { .. }
+            | AppMsg::ReclaimListFocus) => self.on_navigation(msg, sender),
             msg @ (AppMsg::AccountFolded { .. }
             | AppMsg::ToggleCustomFolders(..)
             | AppMsg::ReorderFolders { .. }
@@ -256,6 +263,7 @@ impl AppModel {
             | AppMsg::ContactsImported(..)) => self.on_contacts(msg, sender),
             msg @ AppMsg::OpenAbout => self.on_about(msg, sender),
             AppMsg::Updates(msg) => self.on_updates(msg, sender),
+            AppMsg::OldMail(msg) => self.on_old_mail(msg, &sender),
             msg @ (AppMsg::AllowSender(..)
             | AppMsg::AddSender(..)
             | AppMsg::RemoveSender(..)
@@ -300,7 +308,9 @@ impl AppModel {
             | AppMsg::ZoomKey(..)
             | AppMsg::ComposerKey(..)
             | AppMsg::ZoomMessage(..)
-            | AppMsg::CopyReaderSelection) => self.on_shortcuts(msg, sender),
+            | AppMsg::CopyReaderSelection
+            | AppMsg::ToggleThreading) => self.on_shortcuts(msg, sender),
+            AppMsg::History(step) => self.on_history(step, sender),
             msg @ (AppMsg::SetZoomDefault(..)
             | AppMsg::SetReaderMode(..)
             | AppMsg::SetReaderSwitchShown(..)
@@ -333,7 +343,9 @@ impl AppModel {
             | AppMsg::DeleteDraft { .. }
             | AppMsg::DraftSaved { .. }) => self.on_drafts(msg, sender),
             msg @ (AppMsg::ShowSettingsPage(..)
+            | AppMsg::CustomizeShortcuts
             | AppMsg::AddCalendarAccount
+            | AppMsg::ShowLocalCalendars
             | AppMsg::OpenSettings
             | AppMsg::SettingsPageShown(..)
             | AppMsg::OpenPreferences
@@ -349,11 +361,18 @@ impl AppModel {
             | AppMsg::MessageFileRead { .. }
             | AppMsg::OpenFileListMessage { .. }
             | AppMsg::FileListClosed(..)
-            | AppMsg::FileListCopyAll { .. }
-            | AppMsg::CopyFilesTo { .. }) => self.on_message_files(msg, sender),
-            msg @ (AppMsg::SaveAsFileCurrent | AppMsg::OpenMid(..) | AppMsg::MidLocated { .. }) => {
-                self.on_uri_queue(msg, sender)
-            }
+            | AppMsg::FileListImportAll { .. }) => self.on_message_files(msg, sender),
+            msg @ (AppMsg::ImportMail
+            | AppMsg::MailImportChosen(..)
+            | AppMsg::ImportFilesTo { .. }
+            | AppMsg::ImportRead { .. }
+            | AppMsg::StopMailImport
+            | AppMsg::MailImported { .. }) => self.on_mail_import(msg, sender),
+            msg @ (AppMsg::SaveAsFileCurrent
+            | AppMsg::SaveSlow(..)
+            | AppMsg::StopSave(..)
+            | AppMsg::OpenMid(..)
+            | AppMsg::MidLocated { .. }) => self.on_uri_queue(msg, sender),
             AppMsg::PlainText { message, entry } => self.show_plain_text(*message, entry),
             AppMsg::PlainBodiesDropped => self.reload_for_prefer_plain(),
             msg @ (AppMsg::FindTags
@@ -400,13 +419,13 @@ impl AppModel {
             | AppMsg::ApplyWelcomePrefs(..)
             | AppMsg::ImportGoaAccount(..)
             | AppMsg::AccountRemoved { .. }
-            | AppMsg::ImportLocalMail { .. }
+            | AppMsg::ImportLocalMail(..)
             | AppMsg::GoaChanged(..)
             | AppMsg::SetAccount(..)) => self.on_accounts(msg, sender),
             msg @ (AppMsg::OpenConsole | AppMsg::ExportLogTo(..)) => self.on_diagnostics(msg),
             msg @ (AppMsg::ApplyFilters(..)
-            | AppMsg::FilterRunTimeout
-            | AppMsg::FilterRunToBackground
+            | AppMsg::FilterRunTimeout(..)
+            | AppMsg::FilterRunToBackground(..)
             | AppMsg::FolderSynced { .. }) => self.on_filter_run(msg, sender),
             msg @ (AppMsg::SmartSelected(..)
             | AppMsg::SmartViewLoaded { .. }
@@ -414,6 +433,7 @@ impl AppModel {
             | AppMsg::CountSmartFolders
             | AppMsg::SmartCounts(..)
             | AppMsg::SetSmartFolders(..)) => self.on_smart(msg, sender),
+            AppMsg::ReplyTimesLoaded(times) => self.on_reply_times_loaded(times, &sender),
             msg @ (AppMsg::RefreshUnifiedStarred | AppMsg::UnifiedStarredLoaded { .. }) => {
                 self.on_unified_starred(msg, sender)
             }
@@ -462,6 +482,7 @@ impl AppModel {
             | AppMsg::Body { .. }
             | AppMsg::Source { .. }
             | AppMsg::Attachments { .. }
+            | AppMsg::AttachmentsFailed { .. }
             | AppMsg::AttachmentsPending { .. }
             | AppMsg::NoAttachments { .. }
             | AppMsg::HasAttachments { .. }) => self.on_events_bodies(msg, sender),
@@ -483,6 +504,7 @@ impl AppModel {
             | PrefOutput::SetComposeButton(..)
             | PrefOutput::SetRailDots(..)
             | PrefOutput::SetRefreshBottom(..)
+            | PrefOutput::SetRailHoldLists(..)
             | PrefOutput::SetRailFold(..)
             | PrefOutput::SetShowUnified(..)
             | PrefOutput::SetUnifiedEnabled(..)
@@ -532,6 +554,7 @@ impl AppModel {
             | PrefOutput::SetStartFullscreen(..)
             | PrefOutput::SetKeepDownloads(..)
             | PrefOutput::SetGmailKeys(..)
+            | PrefOutput::KeysChanged
             | PrefOutput::SetDesktopIcons(..)
             | PrefOutput::SetReadMark(..)
             | PrefOutput::SetStatusBarTop(..)
@@ -558,6 +581,7 @@ impl AppModel {
             | PrefOutput::SetThreadExpansion(..)
             | PrefOutput::SetThreadRowNewest(..)
             | PrefOutput::SetThreadSenders(..)
+            | PrefOutput::SetThreadTree(..)
             | PrefOutput::SetConfirmThreadDelete(..)
             | PrefOutput::SetThreadsExpanded(..)
             | PrefOutput::SetThreadNewestFirst(..)
@@ -566,6 +590,7 @@ impl AppModel {
             | PrefOutput::SetFitWideMail(..)
             | PrefOutput::SetCardAttachments(..)
             | PrefOutput::SetAttachedMessages(..)
+            | PrefOutput::SetMessageTabs(..)
             | PrefOutput::SetAttachmentDrawer(..)
             | PrefOutput::SetPreviewerPictures(..)
             | PrefOutput::SetReaderDefault(..)
@@ -578,12 +603,14 @@ impl AppModel {
             | PrefOutput::SetReaderFont(..)
             | PrefOutput::SetPlainMonospace(..)
             | PrefOutput::SetPlainFont(..)
-            | PrefOutput::SetOverrideColors(..)) => self.on_prefs_reader_pref(pref),
+            | PrefOutput::SetOverrideColors(..)) => self.on_prefs_reader_pref(pref, &sender),
             PrefOutput::SetPreferPlain(on) => self.set_prefer_plain(on, &sender),
+            PrefOutput::SetThreadSortReplies(on) => self.set_thread_sort_replies(on, &sender),
             pref @ (PrefOutput::SetListLayout(..)
             | PrefOutput::SetListHeadings(..)
             | PrefOutput::SetListColumnScroll(..)
             | PrefOutput::SetListSearchOpen(..)
+            | PrefOutput::SetListRecentButton(..)
             | PrefOutput::SetContactsSearchOpen(..)
             | PrefOutput::SetContactNames(..)
             | PrefOutput::SetReplyToSender(..)
@@ -603,9 +630,10 @@ impl AppModel {
             | PrefOutput::SetCalendarsHidden(..)
             | PrefOutput::ResetColumnWidths
             | PrefOutput::SetSwipeEnabled(..)
-            | PrefOutput::SetHoverActions(..)
+            | PrefOutput::SetRowActions(..)
             | PrefOutput::SetSwipeReversed(..)
-            | PrefOutput::SetSwipeSensitivity(..)) => self.on_prefs_list_pref(pref, sender),
+            | PrefOutput::SetSwipeSensitivity(..)
+            | PrefOutput::SetTrashMarkRead(..)) => self.on_prefs_list_pref(pref, sender),
             pref @ (PrefOutput::SetComposeInline(..)
             | PrefOutput::SetComposeWindowAbove(..)
             | PrefOutput::SetReplyInline(..)

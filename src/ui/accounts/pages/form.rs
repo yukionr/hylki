@@ -61,6 +61,9 @@ pub(in crate::ui::accounts) struct EditorForm {
     pub(in crate::ui::accounts) mode_picture_btn: gtk::ToggleButton,
     pub(in crate::ui::accounts) emoji_row: adw::ActionRow,
     pub(in crate::ui::accounts) emoji_clear_btn: gtk::Button,
+    /// Whether the emoji shown is in one color, `None` with no emoji: the
+    /// look its chooser opens on (#821).
+    pub(in crate::ui::accounts) emoji_style: std::rc::Rc<std::cell::Cell<Option<bool>>>,
     pub(in crate::ui::accounts) picture_row: adw::ActionRow,
     pub(in crate::ui::accounts) avatar_clear_btn: gtk::Button,
     pub(in crate::ui::accounts) aliases_group: adw::PreferencesGroup,
@@ -69,6 +72,7 @@ pub(in crate::ui::accounts) struct EditorForm {
     pub(in crate::ui::accounts) syncing_group: adw::PreferencesGroup,
     pub(in crate::ui::accounts) openpgp_group: adw::PreferencesGroup,
     pub(in crate::ui::accounts) smime_group: adw::PreferencesGroup,
+    pub(in crate::ui::accounts) smime_directory_group: adw::PreferencesGroup,
     pub(in crate::ui::accounts) sig_choice_row: adw::ComboRow,
     pub(in crate::ui::accounts) sig_name_row: adw::EntryRow,
     pub(in crate::ui::accounts) sig_sender_row: adw::EntryRow,
@@ -107,6 +111,8 @@ pub(in crate::ui::accounts) struct EditorForm {
     pub(in crate::ui::accounts) autocrypt_row: adw::SwitchRow,
     pub(in crate::ui::accounts) autocrypt_mutual_row: adw::SwitchRow,
     pub(in crate::ui::accounts) smime_sign_row: adw::SwitchRow,
+    pub(in crate::ui::accounts) smime_encrypt_row: adw::SwitchRow,
+    pub(in crate::ui::accounts) smime_directory_row: adw::EntryRow,
     pub(in crate::ui::accounts) keyring_note: gtk::Label,
 }
 
@@ -851,6 +857,7 @@ impl EditorForm {
                 // OpenPGP and S/MIME, built in `encryption`.
                 add: &encryption.openpgp_group,
                 add: &encryption.smime_group,
+                add: &encryption.smime_directory_group,
 
                 // For a GOA-imported account this removes it from
                 // Hylki only — it stays in GNOME Online Accounts and
@@ -873,9 +880,15 @@ impl EditorForm {
         // emoji there is, and held about 190 MB from the moment the Settings
         // window was built, whether or not anyone opened it.
         let emoji_sender = sender.input_sender().clone();
-        crate::ui::emoji::lazy_button(&emoji_btn, move |emoji| {
-            emoji_sender.emit(AccountsInput::SetEmoji(emoji.to_string()));
-        });
+        let style_sender = sender.input_sender().clone();
+        let emoji_style = std::rc::Rc::new(std::cell::Cell::new(None));
+        let shown_style = emoji_style.clone();
+        crate::ui::emoji::lazy_button(
+            &emoji_btn,
+            move || shown_style.get(),
+            move |emoji| emoji_sender.emit(AccountsInput::SetEmoji(emoji.to_string())),
+            move |one| style_sender.emit(AccountsInput::SetEmojiStyle(one)),
+        );
         Self {
             page,
             provider_mark,
@@ -923,6 +936,7 @@ impl EditorForm {
             mode_picture_btn,
             emoji_row,
             emoji_clear_btn,
+            emoji_style,
             picture_row,
             avatar_clear_btn,
             aliases_group,
@@ -931,6 +945,7 @@ impl EditorForm {
             syncing_group,
             openpgp_group: encryption.openpgp_group,
             smime_group: encryption.smime_group,
+            smime_directory_group: encryption.smime_directory_group,
             sig_choice_row,
             sig_name_row,
             sig_sender_row,
@@ -969,6 +984,8 @@ impl EditorForm {
             autocrypt_row: encryption.autocrypt_row,
             autocrypt_mutual_row: encryption.autocrypt_mutual_row,
             smime_sign_row: encryption.smime_sign_row,
+            smime_encrypt_row: encryption.smime_encrypt_row,
+            smime_directory_row: encryption.smime_directory_row,
             keyring_note,
         }
     }

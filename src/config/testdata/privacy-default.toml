@@ -18,7 +18,9 @@ threading = true
 threads_expanded = false
 thread_expansion = false
 thread_row_newest = false
+thread_sort_replies = false
 thread_senders = true
+thread_tree = true
 thread_newest_first = false
 fold_messages = "never"
 always_show_recipients = false
@@ -37,6 +39,8 @@ reader_default = "remember"
 reader_zoom = 100
 card_attachments = true
 attached_messages = true
+message_tabs = true
+message_tabs_default_applied = true
 attachment_drawer = true
 previewer_pictures = false
 confirm_thread_delete = true
@@ -65,6 +69,8 @@ hover_action_buttons = [
     "archive",
     "delete",
 ]
+actions_on_hover = true
+actions_place = "right"
 swipe_sensitivity = 3.5
 compose_inline = true
 compose_window_above = true
@@ -96,8 +102,10 @@ rail_dots = true
 seen_counts = false
 message_totals = false
 trash_junk_unread = false
-compose_button = true
+trash_mark_read = false
+compose_button = false
 refresh_bottom = false
+rail_hold_lists = false
 app_theme = "system"
 text_scale = 100
 theme = ""
@@ -121,6 +129,7 @@ list_sort = ""
 list_sort_reversed = false
 date_groups_default_applied = true
 list_search_open = false
+list_recent_button = false
 contacts_search_open = false
 contact_names = false
 reply_to_sender = false
@@ -200,6 +209,8 @@ tags = true
 [list_recipients]
 
 [list_folded_days]
+
+[mail_ages]
 
 [list_column_widths]
 

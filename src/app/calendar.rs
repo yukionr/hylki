@@ -16,9 +16,10 @@ use super::model::AppModel;
 use super::msg::AppMsg;
 use super::send::machine_message;
 
-/// The addresses each account answers to, and who a meeting made here is
-/// organized by: the first account that sends.
-fn identities(configs: &[AccountConfig]) -> (Vec<String>, Option<InvitePerson>) {
+/// The addresses each account answers to, and the identities mail goes
+/// out as, the first account's first: a meeting made here is organized by
+/// the one its calendar belongs to (#814).
+fn identities(configs: &[AccountConfig]) -> (Vec<String>, Vec<InvitePerson>) {
     let mut me = Vec::new();
     for c in configs {
         me.push(c.email.trim().to_lowercase());
@@ -29,26 +30,36 @@ fn identities(configs: &[AccountConfig]) -> (Vec<String>, Option<InvitePerson>) 
     }
     me.retain(|a| !a.is_empty());
     me.dedup();
-    let organizer = configs
+    let person = |name: &str, email: &str| InvitePerson {
+        name: name.to_string(),
+        email: email.trim().to_string(),
+        status: "ACCEPTED".into(),
+        rsvp: false,
+        resource: false,
+    };
+    let mut senders = Vec::new();
+    for c in configs
         .iter()
-        .find(|c| c.enabled && !c.is_local() && !c.email.trim().is_empty())
-        .map(|c| InvitePerson {
-            name: c.name.clone(),
-            email: c.email.trim().to_string(),
-            status: "ACCEPTED".into(),
-            rsvp: false,
-            resource: false,
-        });
-    (me, organizer)
+        .filter(|c| c.enabled && !c.is_local() && !c.email.trim().is_empty())
+    {
+        senders.push(person(&c.name, &c.email));
+        for a in &c.aliases {
+            let (name, addr) = config::split_identity(&a.identity);
+            if !addr.trim().is_empty() {
+                senders.push(person(if name.is_empty() { &c.name } else { &name }, &addr));
+            }
+        }
+    }
+    (me, senders)
 }
 
 /// What the calendar starts with.
 pub(super) fn calendar_init(configs: &[AccountConfig]) -> CalendarInit {
-    let (me, organizer) = identities(configs);
+    let (me, senders) = identities(configs);
     CalendarInit {
         names: AccountNames::default(),
         me,
-        organizer,
+        senders,
     }
 }
 
@@ -79,10 +90,10 @@ impl AppModel {
         // The floating task panel goes too: a click on the calendar is one
         // beside it.
         self.side_panel_peek = None;
-        let (me, organizer) = identities(self.effective_config());
+        let (me, senders) = identities(self.effective_config());
         self.calendar_page.emit(CalendarInput::Identities {
             me,
-            organizer,
+            senders,
             names: self.calendar_account_names(),
         });
         self.calendar_page.emit(CalendarInput::Shown);
@@ -112,6 +123,18 @@ impl AppModel {
         (first, None)
     }
 
+    /// The accounts calendars come from changed, or which of them show:
+    /// the settings that name calendars may have too (#845).
+    pub(super) fn calendar_accounts_changed(&self) {
+        use crate::ui::task_panel::TaskInput;
+        let prefs = crate::calendar::prefs::CalendarPrefs::load();
+        self.calendar_page.emit(CalendarInput::Hidden(prefs.hidden.clone()));
+        self.calendar_page.emit(CalendarInput::Prefs(prefs));
+        self.calendar_page.emit(CalendarInput::Reload);
+        self.task_panel.emit(TaskInput::HiddenChanged);
+        self.task_panel.emit(TaskInput::Reload);
+    }
+
     /// The messages the router sends here (see `AppModel::route`).
     pub(super) fn on_calendar(&mut self, msg: AppMsg, sender: ComponentSender<Self>) {
         let out = match msg {
@@ -119,9 +142,11 @@ impl AppModel {
                 self.show_calendar_view();
                 return;
             }
-            AppMsg::ImportCalendarFile(path) => {
+            AppMsg::ImportCalendar(file) => {
+                // An attachment can be opened from a pop-out, over the window.
+                crate::desktop::session::present_window(&self.window);
                 self.show_calendar_view();
-                self.calendar_page.emit(CalendarInput::ImportFile(path));
+                self.calendar_page.emit(CalendarInput::Import(file));
                 return;
             }
             AppMsg::Calendar(out) => out,
@@ -223,9 +248,15 @@ impl AppModel {
             }
             CalendarOutput::Open => self.show_calendar_view(),
             CalendarOutput::ToggleTasks => sender.input(AppMsg::ToggleTaskPanel),
+            CalendarOutput::Task(act) => self.on_calendar_task(act),
+            CalendarOutput::AccountsChanged => self.calendar_accounts_changed(),
             CalendarOutput::AddAccount => {
                 sender.input(AppMsg::OpenSettings);
                 sender.input(AppMsg::AddCalendarAccount);
+            }
+            CalendarOutput::LeaveOut => {
+                sender.input(AppMsg::OpenSettings);
+                sender.input(AppMsg::ShowLocalCalendars);
             }
         }
     }
@@ -234,11 +265,11 @@ impl AppModel {
 /// Put an invitation's event in the calendar where new events go, with the
 /// user's answer on it when there is one (`status`, a PARTSTAT). Answers the
 /// calendar's name, or why it could not.
-fn add_invite(ics: &str, status: Option<&str>, me: &[String]) -> Result<String, String> {
+fn add_invite(ics: &str, status: Option<&str>, me: &[String], names: AccountNames) -> Result<String, String> {
     use crate::calendar::store;
     let backend = store::backend();
     let prefs = crate::calendar::prefs::CalendarPrefs::load();
-    let cals: Vec<_> = store::calendars(backend, AccountNames::default())?
+    let cals: Vec<_> = store::calendars(backend, names)?
         .into_iter()
         .filter(|c| c.writable && !c.tasks)
         .collect();
@@ -273,7 +304,9 @@ fn add_invite(ics: &str, status: Option<&str>, me: &[String]) -> Result<String, 
         }
         None => ics.to_string(),
     };
-    store::import(backend, cal, &text)?;
+    crate::calendar::import::IcsFile::read(backend, &text)
+        .ok_or_else(|| i18n("The file holds no events."))?
+        .add_to(backend, cal)?;
     Ok(cal.full_name())
 }
 
@@ -283,10 +316,11 @@ impl AppModel {
     /// worked.
     pub(super) fn invite_to_calendar(&self, ics: String, status: Option<String>, quiet: bool) {
         let (me, _) = identities(self.effective_config());
+        let names = self.calendar_account_names();
         let notices = self.notifications.sender().clone();
         let page = self.calendar_page.sender().clone();
         gtk::glib::spawn_future_local(async move {
-            let r = gtk::gio::spawn_blocking(move || add_invite(&ics, status.as_deref(), &me))
+            let r = gtk::gio::spawn_blocking(move || add_invite(&ics, status.as_deref(), &me, names))
                 .await
                 .unwrap_or_else(|_| Err(String::new()));
             let (text, error) = match r {

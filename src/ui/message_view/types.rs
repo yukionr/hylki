@@ -76,12 +76,20 @@ pub(crate) enum MessageViewInput {
     Mapped,
     /// The window was hidden to run in the background (#727).
     Backgrounded,
+    /// Another message of the same window took the view's place, or it is
+    /// back on screen (#835).
+    SetAside(bool),
+    /// The view has been behind another message for a while.
+    ReleaseAside(u32),
     /// The OpenPGP chip's words on or off (#300), applied to the open
     /// document at once.
     SetPgpLabels(bool),
     /// What each message on screen has attached (#213), patched into the
     /// cards live when the document is up.
     SetCardAttachments(std::collections::HashMap<(u32, u32), Vec<CardAttachment>>),
+    /// Whether a message (its account, folder and UID) has files after all,
+    /// as opening it showed: its card's paperclip follows.
+    SetHasFiles((u32, u32, u32), bool),
     /// Preference: cards list their own attachments (#213).
     SetCardAttachmentsShown(bool),
     /// Preference: attached messages are shown beneath their carrier (#778).
@@ -245,6 +253,12 @@ pub(crate) enum MessageViewInput {
         account_id: u32,
         id: u32,
         check: Box<crate::models::SenderCheck>,
+    },
+    /// Whether a signer's certificate was revoked has been looked up (#847).
+    SmimeRechecked {
+        account_id: u32,
+        id: u32,
+        status: Box<crate::models::PgpStatus>,
     },
     /// The lists left so far (key → unix seconds), from the app; the cards'
     /// banners are patched to match.
@@ -459,6 +473,9 @@ pub(crate) enum MessageViewInput {
     SetDraftsView(bool),
     /// Which folders are Templates folders, as (account, folder) (#360).
     SetTemplateFolders(std::collections::HashSet<(u32, u32)>),
+    /// Why the Outbox message about to be shown was not sent (#802), as
+    /// ((account, Outbox row), reason); sent ahead of its `Show`.
+    SetOutboxReason(Option<((u32, u32), String)>),
     /// A template banner's button: start a new message from the template,
     /// or edit it.
     TemplateAction {

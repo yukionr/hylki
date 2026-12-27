@@ -6,6 +6,7 @@ use super::types::{MessageViewInput, MessageViewOutput};
 use super::webview::new_webview;
 use super::MessageView;
 use crate::i18n::{i18n, i18n_f};
+use crate::ui::keymap::{follow, held_is_default, Command, Shortcut};
 use adw::prelude::*;
 use relm4::prelude::*;
 
@@ -282,6 +283,7 @@ impl Component for MessageView {
                         // only while it is away from the default Settings
                         // starts at, so a chosen size says nothing about
                         // itself. A click goes back to that default.
+                        #[name = "zoom_chip"]
                         gtk::Label {
                             #[watch]
                             set_label: &format!("{}%", model.zoom),
@@ -291,7 +293,6 @@ impl Component for MessageView {
                             add_css_class: "caption",
                             add_css_class: "hylki-zoom-chip",
                             set_cursor_from_name: Some("pointer"),
-                            set_tooltip_text: Some(i18n("Message zoom. Click or press Ctrl+0 to go back to the default.").as_str()),
                             add_controller = gtk::GestureClick {
                                 connect_released[sender] => move |_, _, _, _| {
                                     let _ = sender.output(MessageViewOutput::Zoom(0));
@@ -403,7 +404,8 @@ impl Component for MessageView {
                     // pane's still or as the reveal after it, never dissolved
                     // over the message before.
                     set_vexpand: true,
-                    #[watch]
+                    // init adds the WebView and source pages and selects the body.
+                    #[watch(skip_init)]
                     set_visible_child_name: model.body_page(),
 
                     #[name = "loading_page"]
@@ -451,6 +453,14 @@ impl Component for MessageView {
 
         let header_tags = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         let widgets = view_output!();
+        follow(&widgets.zoom_chip, |chip| {
+            let text = if held_is_default(Shortcut::Run(Command::Zoom(0))) {
+                i18n("Message zoom. Click or press Ctrl+0 to go back to the default.")
+            } else {
+                i18n("Message zoom. Click to go back to the default.")
+            };
+            chip.set_tooltip_text(Some(&text));
+        });
         model.find_entry = Some(widgets.find_entry.clone());
         model.find_bar = Some((
             widgets.find_bar.clone(),
@@ -535,6 +545,8 @@ impl Component for MessageView {
             } => self.on_folded(account_id, id, folded),
             MessageViewInput::Mapped => self.on_mapped(),
             MessageViewInput::Backgrounded => self.on_backgrounded(),
+            MessageViewInput::SetAside(aside) => self.on_set_aside(aside, &sender),
+            MessageViewInput::ReleaseAside(stay) => self.on_release_aside(stay),
             MessageViewInput::SetChecked {
                 count,
                 conversations,
@@ -546,6 +558,7 @@ impl Component for MessageView {
             MessageViewInput::SetPgpLabels(on) => self.on_set_pgp_labels(on),
             MessageViewInput::SetFitWide(on) => self.on_set_fit_wide(on),
             MessageViewInput::SetCardAttachments(map) => self.on_set_card_attachments(map, &sender),
+            MessageViewInput::SetHasFiles(key, has) => self.on_set_has_files(key, has),
             MessageViewInput::SetAttachedShown(on) => self.on_set_attached_shown(on, &sender),
             MessageViewInput::AttachedRead(done) => self.on_attached_read(done),
             MessageViewInput::AttachedFolded {
@@ -613,7 +626,12 @@ impl Component for MessageView {
                 account_id,
                 id,
                 check,
-            } => self.on_sender_check_for(account_id, id, check),
+            } => self.on_sender_check_for(account_id, id, check, &sender),
+            MessageViewInput::SmimeRechecked {
+                account_id,
+                id,
+                status,
+            } => self.on_smime_rechecked(account_id, id, *status),
             MessageViewInput::SetUnsubscribed(lists) => self.on_set_unsubscribed(lists),
             MessageViewInput::SetReceiptMarks(marks) => self.on_set_receipt_marks(marks),
             MessageViewInput::Translate { account_id, id } => {
@@ -748,6 +766,7 @@ impl Component for MessageView {
                 self.drafts_view = on;
             }
             MessageViewInput::SetTemplateFolders(folders) => self.on_set_template_folders(folders),
+            MessageViewInput::SetOutboxReason(reason) => self.outbox_reason = reason,
             MessageViewInput::TemplateAction {
                 account_id,
                 id,

@@ -33,6 +33,45 @@ fn opened() -> &'static Mutex<HashMap<String, (String, String)>> {
     &OPENED
 }
 
+/// The calendars whose server mails a meeting's invitations itself,
+/// those EDS says save schedules (CalDAV with auto-schedule, Microsoft 365,
+/// Exchange): Evolution sends none of its own for them, and neither does
+/// Hylki, or each attendee would get two (#814).
+fn schedulers() -> &'static Mutex<std::collections::HashSet<String>> {
+    static SCHEDULERS: std::sync::LazyLock<Mutex<std::collections::HashSet<String>>> =
+        std::sync::LazyLock::new(|| Mutex::new(std::collections::HashSet::new()));
+    &SCHEDULERS
+}
+
+/// Whether the server of the calendar `uid` sends the invitations for a
+/// meeting made in it. Known once the calendar is open, which it is once
+/// its events are shown.
+pub(crate) fn server_invites(uid: &str) -> bool {
+    schedulers().lock().is_ok_and(|s| s.contains(uid))
+}
+
+/// Note whether the open calendar at `path` saves schedules.
+fn note_scheduling(conn: &gio::DBusConnection, uid: &str, (bus_name, path): (&str, &str)) {
+    let caps = call(
+        conn,
+        (bus_name, path, "org.freedesktop.DBus.Properties"),
+        "Get",
+        Some((CALENDAR_IFACE, "Capabilities").to_variant()),
+        5_000,
+    )
+    .ok()
+    .and_then(|v| v.child_value(0).as_variant())
+    .and_then(|v| v.get::<Vec<String>>())
+    .unwrap_or_default();
+    if let Ok(mut s) = schedulers().lock() {
+        if caps.iter().any(|c| c == "save-schedules") {
+            s.insert(uid.to_string());
+        } else {
+            s.remove(uid);
+        }
+    }
+}
+
 fn conn() -> Result<gio::DBusConnection, String> {
     gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).map_err(|e| e.to_string())
 }
@@ -64,6 +103,7 @@ fn open(conn: &gio::DBusConnection, cal: &CalInfo) -> Result<(String, String), S
         .ok_or_else(|| format!("unexpected reply to {method}: {}", reply.type_()))?;
     // A server's calendar may go to its server for this.
     call(conn, (&bus_name, &path, CALENDAR_IFACE), "Open", None, 60_000)?;
+    note_scheduling(conn, &cal.uid, (&bus_name, &path));
     if let Ok(mut o) = opened().lock() {
         o.insert(cal.uid.clone(), (bus_name.clone(), path.clone()));
     }
@@ -132,6 +172,7 @@ pub(crate) fn load(cal: &CalInfo) -> Result<Loaded, String> {
         zones,
         writable,
         watch: Some((b, p)),
+        read_at: None,
     })
 }
 
@@ -449,7 +490,7 @@ mod tests {
         let mut cal = None;
         for _ in 0..50 {
             std::thread::sleep(std::time::Duration::from_millis(100));
-            cal = crate::calendar::eds::calendars(AccountNames::default())
+            cal = crate::calendar::eds::calendars(AccountNames::default(), &[])
                 .unwrap_or_default()
                 .into_iter()
                 .find(|c| c.uid == uid);
@@ -523,7 +564,7 @@ mod tests {
 
         set_look(&cal, "Rig renamed", "#2ec27e").expect("look set");
         std::thread::sleep(std::time::Duration::from_millis(500));
-        let again = crate::calendar::eds::calendars(AccountNames::default())
+        let again = crate::calendar::eds::calendars(AccountNames::default(), &[])
             .unwrap()
             .into_iter()
             .find(|c| c.uid == uid)
@@ -532,7 +573,7 @@ mod tests {
 
         let sub = subscribe("webcal://example.org/holidays.ics", "Holidays", "#c01c28").expect("subscribed");
         std::thread::sleep(std::time::Duration::from_millis(500));
-        let listed = crate::calendar::eds::calendars(AccountNames::default()).unwrap();
+        let listed = crate::calendar::eds::calendars(AccountNames::default(), &[]).unwrap();
         let s = listed.iter().find(|c| c.uid == sub).expect("subscription listed");
         assert_eq!(s.kind, CalKind::Subscription);
         delete(s).expect("unsubscribed");
@@ -557,7 +598,7 @@ mod tests {
         let mut cal = None;
         for _ in 0..50 {
             std::thread::sleep(std::time::Duration::from_millis(100));
-            cal = crate::calendar::eds::calendars(AccountNames::default())
+            cal = crate::calendar::eds::calendars(AccountNames::default(), &[])
                 .unwrap_or_default()
                 .into_iter()
                 .find(|c| c.uid == uid);
@@ -605,6 +646,16 @@ mod tests {
             eprintln!("{status} {scope:?} on {nth}: {got}");
             assert_eq!(got, want);
         }
+        // One by one, as on Google: the series itself is not written.
+        let mut l = load(&cal).unwrap();
+        let occ = occurrences(&cal)[3].clone();
+        let f = crate::calendar::answer::following(&occ, &l.book, &me, "DECLINED", 0, &mut l.zones);
+        let a = crate::calendar::answer::each(&f.occs, &l.book.series["rig-answers"], &me, "DECLINED", 0, &mut l.zones);
+        apply(&cal, &a.changes).expect("answers written");
+        assert_eq!(standing().concat(), "TTTDDD");
+        let l = load(&cal).unwrap();
+        let master = l.book.series["rig-answers"].master.clone().expect("the series");
+        assert_eq!(master.my_status(&me), Some("TENTATIVE"));
         apply(&cal, &[Change::Remove { uid: "rig-answers".into() }]).expect("removed");
         if cal.kind == CalKind::Local {
             delete(&cal).expect("calendar removed");
@@ -624,7 +675,7 @@ mod tests {
         let listed = |uid: &str| {
             for _ in 0..50 {
                 std::thread::sleep(std::time::Duration::from_millis(100));
-                if let Some(c) = crate::calendar::eds::calendars(AccountNames::default())
+                if let Some(c) = crate::calendar::eds::calendars(AccountNames::default(), &[])
                     .unwrap_or_default()
                     .into_iter()
                     .find(|c| c.uid == uid)

@@ -30,7 +30,9 @@ fn cal(uid: &str, name: &str, account: Option<&str>, color: &str, kind: CalKind)
     CalInfo {
         uid: uid.into(),
         name: name.into(),
+        own_name: name.into(),
         account: account.map(Into::into),
+        address: None,
         color: color.into(),
         writable: matches!(kind, CalKind::Local | CalKind::Remote),
         tasks: false,
@@ -225,6 +227,11 @@ fn seed() -> Demo {
             todo("t5", "Renew the passport", due(today + Duration::days(20))),
             todo("t6", "Read the design doc", "STATUS:NEEDS-ACTION\n".into()),
             todo(
+                "t8",
+                "Call the dentist",
+                format!("DUE:{}T150000\nSTATUS:NEEDS-ACTION\n", f(today + Duration::days(1))),
+            ),
+            todo(
                 "t7",
                 "Reply to Grace",
                 format!("STATUS:COMPLETED\nCOMPLETED:{}T090000Z\n", f(today - Duration::days(1))),
@@ -259,6 +266,7 @@ pub(crate) fn load(cal: &CalInfo) -> Loaded {
         zones,
         writable: Some(cal.writable),
         watch: None,
+        read_at: None,
     }
 }
 
@@ -281,6 +289,7 @@ pub(crate) fn set_look(cal: &CalInfo, name: &str, color: &str) {
         if let Some(c) = d.calendars.iter_mut().find(|c| c.uid == cal.uid) {
             if !name.trim().is_empty() {
                 c.name = name.trim().into();
+                c.own_name = c.name.clone();
             }
             c.color = color.into();
         }

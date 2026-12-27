@@ -3,7 +3,7 @@
 
 use super::html::body_html;
 use super::remote::{route_remote, strip_remote};
-use super::style::{inject_csp, inject_reader_style, reader_style_css};
+use super::style::{inject_csp, inject_reader_style, reader_style_css, ready_for_style};
 use super::MessageView;
 use crate::encoding::escape_html;
 use crate::i18n::i18n;
@@ -332,11 +332,6 @@ impl MessageView {
                 } else {
                     body_html(body)
                 };
-                let doc = if self.remote_allowed {
-                    route_remote(&doc)
-                } else {
-                    strip_remote(&doc)
-                };
                 // The reader's own fonts and colors (#56) reach paper too,
                 // scoped to this message's block; a card shown with the
                 // sender's formatting prints that way as well.
@@ -344,6 +339,12 @@ impl MessageView {
                     &crate::config::ReaderStyle::NONE
                 } else {
                     &self.reader_style
+                };
+                let doc = ready_for_style(doc, style);
+                let doc = if self.remote_allowed {
+                    route_remote(&doc)
+                } else {
+                    strip_remote(&doc)
                 };
                 let scope = format!(".{}", print_block_class(n));
                 let doc = inject_reader_style(
@@ -360,7 +361,17 @@ impl MessageView {
                 (head, doc)
             })
             .collect();
-        print_document(&self.print_header_html(), &messages, self.remote_allowed)
+        // One policy for the whole page: a message that may load nothing
+        // (#847) closes it for all of them.
+        let sealed = self
+            .thread
+            .iter()
+            .any(|m| m.body.contains(crate::worker::NO_REMOTE_MARK));
+        print_document(
+            &self.print_header_html(),
+            &messages,
+            self.remote_allowed && !sealed,
+        )
     }
 
     /// The header block that only appears on paper (see [`print_header_html`]).

@@ -53,6 +53,10 @@ pub(super) struct StateFile {
     /// Attachments gallery sort criterion (the sort dropdown's row index).
     #[serde(default)]
     gallery_sort: u32,
+    /// Attachments gallery: each file once, as its newest version in a
+    /// conversation (#841).
+    #[serde(default)]
+    gallery_group_versions: bool,
     /// Attachments gallery: pull from Archive folders.
     #[serde(default = "default_on")]
     pub(super) gallery_archive: bool,
@@ -138,6 +142,9 @@ pub(super) struct StateFile {
     last_calendar: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     last_task_list: String,
+    /// The emoji choosers' last choice of One Color over Color (#821).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    emoji_one_color: bool,
     /// The alarms the last such event had, in minutes before its start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     last_event_alarms: Vec<u32>,
@@ -300,6 +307,15 @@ pub(crate) fn load_merge_rate() -> MergeRate {
 
 pub(crate) fn save_merge_rate(rate: MergeRate) {
     update_state(|s| s.merge_rate = rate);
+}
+
+/// Whether the emoji choosers last showed One Color (#821).
+pub(crate) fn load_emoji_one_color() -> bool {
+    load_state().emoji_one_color
+}
+
+pub(crate) fn save_emoji_one_color(one: bool) {
+    update_state(|s| s.emoji_one_color = one);
 }
 
 /// The alarms the last event made from a message had (#564).
@@ -597,6 +613,15 @@ pub(crate) fn save_gallery_columns(columns: u32) {
 /// Persist the attachments gallery's sort criterion (dropdown row index).
 pub(crate) fn save_gallery_sort(sort: u32) {
     update_state(|s| s.gallery_sort = sort);
+}
+
+/// Whether the attachments gallery groups the versions of a file.
+pub(crate) fn load_gallery_group_versions() -> bool {
+    load_state().gallery_group_versions
+}
+
+pub(crate) fn save_gallery_group_versions(on: bool) {
+    update_state(|s| s.gallery_group_versions = on);
 }
 
 /// One per-folder gallery override as it is stored: "<account id>\t<path>\t<0|1>".

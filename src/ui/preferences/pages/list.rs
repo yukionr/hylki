@@ -1,5 +1,5 @@
 //! Settings → Message List: layout, avatars and tags, search and the
-//! selection bar, swipes, hover actions and the single-line columns.
+//! selection bar, swipes, actions and the single-line columns.
 
 use adw::prelude::*;
 
@@ -16,6 +16,7 @@ pub(in crate::ui::preferences) struct ListPage {
     pub(in crate::ui::preferences) list_follows_window_row: adw::SwitchRow,
     pub(in crate::ui::preferences) preview_lines_row: adw::ComboRow,
     pub(in crate::ui::preferences) group_by_date_row: adw::SwitchRow,
+    pub(in crate::ui::preferences) list_recent_button_row: adw::SwitchRow,
     pub(in crate::ui::preferences) pills_below_row: adw::SwitchRow,
     pub(in crate::ui::preferences) list_search_open_row: adw::SwitchRow,
     pub(in crate::ui::preferences) list_search_place_row: adw::ComboRow,
@@ -25,8 +26,11 @@ pub(in crate::ui::preferences) struct ListPage {
     pub(in crate::ui::preferences) swipe_enabled_row: adw::SwitchRow,
     pub(in crate::ui::preferences) swipe_reversed_row: adw::SwitchRow,
     pub(in crate::ui::preferences) swipe_sensitivity_row: adw::SpinRow,
-    pub(in crate::ui::preferences) hover_actions_row: adw::SwitchRow,
+    pub(in crate::ui::preferences) row_actions_row: adw::SwitchRow,
+    pub(in crate::ui::preferences) actions_on_hover_row: adw::SwitchRow,
+    pub(in crate::ui::preferences) actions_place_row: adw::ComboRow,
     pub(in crate::ui::preferences) hover_editor_box: gtk::Box,
+    pub(in crate::ui::preferences) actions_group: adw::PreferencesGroup,
     pub(in crate::ui::preferences) columns_group: adw::PreferencesGroup,
     pub(in crate::ui::preferences) list_headings_row: adw::SwitchRow,
     pub(in crate::ui::preferences) list_fit_row: adw::SwitchRow,
@@ -74,6 +78,15 @@ impl ListPage {
                         set_title: &i18n("Group by date"),
                         connect_active_notify[sender] => move |row| {
                             let _ = sender.output(PrefOutput::SetGroupByDate(row.is_active()));
+                        },
+                    },
+
+                    // The messages read lately, to go back to one (#824).
+                    #[name = "list_recent_button_row"]
+                    adw::SwitchRow {
+                        set_title: &i18n("Show Recently Read button"),
+                        connect_active_notify[sender] => move |row| {
+                            let _ = sender.output(PrefOutput::SetListRecentButton(row.is_active()));
                         },
                     },
                 },
@@ -192,16 +205,37 @@ impl ListPage {
 
                 },
 
-                // The buttons a row shows on hover: a preview row to
-                // drop chips on and a pool, filled in init.
+                // The buttons a row shows: a preview row to drop chips on
+                // and a pool, rows of this card added in init.
+                #[name = "actions_group"]
                 add = &adw::PreferencesGroup {
-                    set_title: &i18n("Hover Actions"),
+                    set_title: &i18n("Actions"),
 
-                    #[name = "hover_actions_row"]
+                    #[name = "row_actions_row"]
                     adw::SwitchRow {
-                        set_title: &i18n("Show actions on hover"),
+                        set_title: &i18n("Show actions in the message list"),
                         connect_active_notify[sender] => move |row| {
-                            sender.input(PrefInput::ToggleHoverActions(row.is_active()));
+                            sender.input(PrefInput::ToggleRowActions(row.is_active()));
+                        },
+                    },
+
+                    #[name = "actions_on_hover_row"]
+                    adw::SwitchRow {
+                        // Kept current by update_view.
+                        set_sensitive: model.row_actions.on,
+                        set_title: &i18n("Only on hover"),
+                        connect_active_notify[sender] => move |row| {
+                            sender.input(PrefInput::ToggleActionsOnHover(row.is_active()));
+                        },
+                    },
+
+                    #[name = "actions_place_row"]
+                    adw::ComboRow {
+                        // Kept current by update_view.
+                        set_sensitive: model.row_actions.on,
+                        set_title: &i18n("Position"),
+                        connect_selected_notify[sender] => move |row| {
+                            sender.input(PrefInput::ChangeActionsPlace(row.selected()));
                         },
                     },
 
@@ -209,10 +243,10 @@ impl ListPage {
                     gtk::Box {
                         set_orientation: gtk::Orientation::Vertical,
                         set_spacing: 12,
-                        // Clear of the switch's card above.
+                        // Clear of the card above.
                         set_margin_top: 12,
                         // Kept current by update_view.
-                        set_sensitive: model.hover_actions,
+                        set_sensitive: model.row_actions.on,
 
                         gtk::Button {
                             set_label: &i18n("Restore Defaults"),
@@ -276,6 +310,7 @@ impl ListPage {
             list_follows_window_row,
             preview_lines_row,
             group_by_date_row,
+            list_recent_button_row,
             pills_below_row,
             list_search_open_row,
             list_search_place_row,
@@ -285,8 +320,11 @@ impl ListPage {
             swipe_enabled_row,
             swipe_reversed_row,
             swipe_sensitivity_row,
-            hover_actions_row,
+            row_actions_row,
+            actions_on_hover_row,
+            actions_place_row,
             hover_editor_box,
+            actions_group,
             columns_group,
             list_headings_row,
             list_fit_row,
@@ -301,7 +339,10 @@ impl ListPage {
         self.swipe_reversed_row.set_sensitive(model.swipe_enabled);
         self.swipe_sensitivity_row
             .set_sensitive(model.swipe_enabled);
-        self.hover_editor_box.set_sensitive(model.hover_actions);
+        self.actions_on_hover_row
+            .set_sensitive(model.row_actions.on);
+        self.actions_place_row.set_sensitive(model.row_actions.on);
+        self.hover_editor_box.set_sensitive(model.row_actions.on);
         self.columns_group.set_sensitive(model.list_single_possible);
     }
 }

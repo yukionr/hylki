@@ -127,8 +127,8 @@ pub(crate) enum ComposeInput {
     },
     /// The Send menu's read receipt check (#520).
     ToggleReceipt(bool),
-    /// The Send menu's S/MIME check (#478).
-    ToggleSmime(bool),
+    /// S/MIME (#478, #847): the Send menu's checks, and what gpgsm answers.
+    Smime(super::smime::SmimeInput),
     /// The Send menu's importance, picked (#563).
     SetImportance(crate::models::Importance),
     /// The editor's HTML + plain text came back asynchronously — finish sending.
@@ -219,10 +219,10 @@ pub(crate) enum ComposeInput {
     SaveDraftIfDirty,
     AccountChanged,
     /// The From identity's OpenPGP keys, for Sign and Encrypt to list
-    /// (#759): (fingerprint, label), and the account's chosen one.
+    /// (#759), and the account's chosen one.
     OwnKeys {
         generation: u64,
-        keys: Vec<(String, String)>,
+        keys: Vec<crate::mail::pgp::KeyInfo>,
         account_key: Option<String>,
     },
     /// A key was picked from the list.
@@ -233,6 +233,8 @@ pub(crate) enum ComposeInput {
     /// Show a recipient row, with the field rows if a compact reply has
     /// them folded away, and put the cursor in it (#491).
     FocusField(Field),
+    /// What an editing key does to the body, asked for by name.
+    Body(super::keys::BodyEdit),
     AddAttachments(Vec<std::path::PathBuf>),
     RemoveAttachment(usize),
     OpenContacts,
@@ -279,6 +281,8 @@ pub(crate) enum ComposeInput {
     },
     /// Zoom the body one step in (1) or out (-1), or back to 100% (0).
     Zoom(i8),
+    /// Ctrl+F: find in the text (#825). Inline, the main window's key.
+    Find,
     /// The Light / Dark Mode switch: on draws the editor opposite the
     /// system's scheme.
     EditorDark(bool),

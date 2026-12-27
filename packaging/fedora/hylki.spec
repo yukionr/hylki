@@ -5,7 +5,7 @@
 %global debug_package %{nil}
 
 Name:           hylki
-Version:        2.1.1
+Version:        2.3.2
 Release:        1%{?dist}
 Summary:        A clean, fast GNOME-native email client
 License:        AGPL-3.0-or-later
@@ -17,6 +17,8 @@ Recommends:     gnome-keyring
 # The GNOME Files right-click entry (Settings -> System -> GNOME Files) is
 # a Python extension; this is the loader Files needs for it.
 Recommends:     nautilus-python
+# S/MIME mail is read, signed and encrypted through gpgsm, a package of its own.
+Recommends:     gnupg2-smime
 
 # Renamed from "veem" in 1.6.0 and from "vireo" in 1.35.0 — upgrades
 # replace the old package; user data carries over on first start.
