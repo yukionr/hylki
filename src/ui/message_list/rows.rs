@@ -4,7 +4,7 @@
 
 use super::activity::order_by_activity;
 use super::branches::{branch_key, reply_row_data};
-use super::layout::after_next_paint;
+use super::layout::{after_next_paint, show_ahead};
 use super::sort::{correspondents, message_cmp, tag_sort_key, text_key_cmp, SortOrder};
 use super::threading::{compute_thread_keys, latest_elsewhere, nested_members, thread_slot};
 use super::types::{BulkAction, MessageListInput};
@@ -362,6 +362,13 @@ impl MessageList {
         // word.
         let (latest, from, preview, latest_at) =
             newest_line(elsewhere.as_ref(), &newest_here, count);
+        // Beside everyone's names your own face says nothing: the row keeps
+        // the other side's. Naming only who wrote last, it shows that one.
+        let face = from.as_ref().filter(|_| !writers.is_empty()).and_then(|f| {
+            let elsewhere = summary.iter().flat_map(|s| s.members.iter());
+            let all = msgs.iter().map(|m| &**m).chain(elsewhere);
+            super::writers::face_of_other(all, &f.1, &self.own_addresses)
+        });
         let any_starred = count > 1 && msgs.iter().any(|m| m.starred);
         let (answered, forwarded) = (
             count > 1 && newest_here.answered,
@@ -377,6 +384,7 @@ impl MessageList {
             expanded,
             key: (count > 1).then(|| key.clone()),
             from,
+            face,
             preview,
             latest,
             latest_at,
@@ -833,11 +841,15 @@ impl MessageList {
         // multi). Scoped to the list, so typing in the search box is unaffected.
         // Shift+Delete erases it instead, as in Thunderbird (#471).
         // Right and Left open out and fold conversations, as in a tree
-        // (#540).
+        // (#540). The keys GTK moves by itself keep the next rows in view.
         let key = gtk::EventControllerKey::new();
         let s = input.clone();
         let shared = shared.clone();
+        let view = list.downgrade();
         key.connect_key_pressed(move |_, keyval, _, state| {
+            if let (Some(delta), Some(list)) = (row_key(keyval), view.upgrade()) {
+                show_ahead(&list, &shared, None, delta);
+            }
             let shift = state.contains(gtk::gdk::ModifierType::SHIFT_MASK);
             if shift && matches!(keyval, gtk::gdk::Key::Delete | gtk::gdk::Key::KP_Delete) {
                 let _ = s.send(MessageListInput::Bulk(BulkAction::DeleteForever));
@@ -942,6 +954,18 @@ impl MessageList {
         // Otherwise ahead of GTK's layout and paint, so the old rows are
         // never laid out one more time for nothing before they go.
         run();
+    }
+}
+
+/// Which way a key moves through the rows, for those the view handles itself.
+fn row_key(keyval: gtk::gdk::Key) -> Option<i32> {
+    use gtk::gdk::Key;
+    match keyval {
+        Key::Up | Key::KP_Up | Key::Page_Up | Key::KP_Page_Up => Some(-1),
+        Key::Down | Key::KP_Down | Key::Page_Down | Key::KP_Page_Down => Some(1),
+        Key::Home | Key::KP_Home => Some(-1),
+        Key::End | Key::KP_End => Some(1),
+        _ => None,
     }
 }
 

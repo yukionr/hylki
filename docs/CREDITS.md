@@ -107,9 +107,12 @@ shows. Want to join them? See [CONTRIBUTING.md](CONTRIBUTING.md).
   syncing; and background syncing that steps aside for a message being
   opened, with a probe that measures how long its body takes to arrive.
 - [**Yo'av Moshe**](https://github.com/bjesus) ([#389](https://github.com/hyprlab/hylki/pull/389),
-  [#751](https://github.com/hyprlab/hylki/pull/751)):
+  [#751](https://github.com/hyprlab/hylki/pull/751), [#883](https://github.com/hyprlab/hylki/pull/883),
+  [#889](https://github.com/hyprlab/hylki/pull/889)):
   a test suite that no longer depends on the list-preview setting of the
-  person running it, and calendar subscriptions behind a password.
+  person running it, calendar subscriptions behind a password, the plain
+  reason for an S/MIME message whose key is missing on Arch Linux, and the
+  builds for Arch packagers.
 - [**Fabio Rotondo**](https://github.com/fsoft72) ([#379](https://github.com/hyprlab/hylki/pull/379),
   [#380](https://github.com/hyprlab/hylki/pull/380), [#383](https://github.com/hyprlab/hylki/pull/383),
   [#384](https://github.com/hyprlab/hylki/pull/384), [#386](https://github.com/hyprlab/hylki/pull/386),
@@ -219,19 +222,29 @@ shows. Want to join them? See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [**inryoku**](https://github.com/yukionr) ([#799](https://github.com/hyprlab/hylki/pull/799),
   [#796](https://github.com/hyprlab/hylki/pull/796), [#795](https://github.com/hyprlab/hylki/pull/795),
   [#833](https://github.com/hyprlab/hylki/pull/833), [#854](https://github.com/hyprlab/hylki/pull/854),
-  [#855](https://github.com/hyprlab/hylki/pull/855), [#856](https://github.com/hyprlab/hylki/pull/856)):
+  [#855](https://github.com/hyprlab/hylki/pull/855), [#856](https://github.com/hyprlab/hylki/pull/856),
+  [#867](https://github.com/hyprlab/hylki/pull/867), [#868](https://github.com/hyprlab/hylki/pull/868),
+  [#869](https://github.com/hyprlab/hylki/pull/869), [#866](https://github.com/hyprlab/hylki/pull/866),
+  [#881](https://github.com/hyprlab/hylki/pull/881)):
   previews that open with dashes kept at startup, task dates kept on the
   day picked in the panel's time zone, month view clicks kept to the date
   and the count, every cached inbox shown at once at launch, old downloads
-  removed when a limit is set, big folders synced much faster, and the
-  Japanese translation.
+  removed when a limit is set, big folders synced much faster, senders
+  verified when a mailing service signed too, no forgery warning for a broken
+  DMARC record, unrelated senders under one suffix told apart, the
+  guide to the sender badge, the "or" between shortcuts in every language, and
+  the Japanese translation.
 - [**Gabriele Monaco**](https://github.com/glemco) ([#834](https://github.com/hyprlab/hylki/pull/834), [#837](https://github.com/hyprlab/hylki/pull/837),
-  [#850](https://github.com/hyprlab/hylki/pull/850), [#857](https://github.com/hyprlab/hylki/pull/857)):
+  [#850](https://github.com/hyprlab/hylki/pull/850), [#857](https://github.com/hyprlab/hylki/pull/857),
+  [#864](https://github.com/hyprlab/hylki/pull/864)):
   Ctrl+T for conversation grouping, with the open message kept in view, mail
   marked read as it goes to Trash, people's names kept in replies and in the
-  reader, and a review of the Italian translation.
+  reader, the next messages kept in sight when moving through the list by
+  keyboard, and a review of the Italian translation.
 - [**Guillaume Fourrier**](https://github.com/EkilDeew) ([#839](https://github.com/hyprlab/hylki/pull/839)):
   a keychain of Hylki's own for its passwords and sign-in tokens.
+- [**Edwin Krisnha**](https://github.com/edwinkrisnha) ([#872](https://github.com/hyprlab/hylki/pull/872)):
+  a crash found and stopped when every display goes away on Wayland.
 
 ## Reports, design and ideas
 
@@ -297,6 +310,7 @@ Every language Hylki speaks was given to it by somebody:
 - **Polish:** [Tomasz Bojanowski](https://github.com/TomaszBojanowski)
 - **Portuguese (Portugal and Brazil):** [Paulo Fino](https://github.com/somepaulo),
   with Brazilian Portuguese strings from [Jeferson Araujo](https://github.com/jepharaujo)
+  and [Sobeitnow](https://github.com/sobeitnow0)
 - **Russian:** [Ilya Semenkovich](https://github.com/iliasen) and
   [FLASH911](https://github.com/FLASH911)
 - **Simplified Chinese:** [lancelee25](https://github.com/lancelee25) and

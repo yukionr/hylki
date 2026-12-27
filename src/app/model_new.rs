@@ -92,8 +92,6 @@ impl AppModel {
             reading_pane_action,
             sidebar_section,
         } = main_menu;
-        crate::ui::keymap::set_key_mode(prefs.single_key_shortcuts, prefs.gmail_keys);
-        crate::ui::keymap::set_key_changes(prefs.key_changes.clone());
         crate::worker::set_prefer_plain(prefs.prefer_plain);
         let launcher_badge = prefs.launcher_badge();
         let remember_sidebar = prefs.remember_sidebar;
@@ -131,6 +129,7 @@ impl AppModel {
             morph_pending: None,
             self_sender: sender.input_sender().clone(),
             provisionals: HashMap::new(),
+            stand_ins: HashMap::new(),
             sent_files: HashMap::new(),
             draining_composers: Vec::new(),
             reader_split_top: {
@@ -435,6 +434,7 @@ impl AppModel {
             list_recipients: prefs.list_recipients.clone(),
             list_folded_days: prefs.list_folded_days.clone(),
             list_search_open: prefs.list_search_open,
+            list_recent_button: prefs.list_recent_button,
             contacts_search_open: prefs.contacts_search_open,
             contact_names: prefs.contact_names,
             reply_to_sender: prefs.reply_to_sender,
@@ -568,6 +568,7 @@ impl AppModel {
                 crate::cache::Cache::open().ok()
             },
             filter_run: None,
+            filter_run_id: 0,
             filter_moved: Default::default(),
             forwarded_log: config::ForwardedLog::load(),
             auto_forwards: Vec::new(),

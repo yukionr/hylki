@@ -6,13 +6,12 @@
 //! Every call blocks (D-Bus, disk): run it off the UI thread.
 
 use super::edit::Change;
+use super::google_colors;
 use super::model::{Book, Comp};
 use super::time::Zones;
 use super::tree::Node;
 use super::twins::{Answer, Choice, Twins};
 use super::AccountNames;
-
-pub(crate) use super::eds_cal::load_panel;
 
 /// What a calendar is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,8 +32,11 @@ pub(crate) enum CalKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct CalInfo {
     pub(crate) uid: String,
-    /// Its own name.
+    /// What it is called here: the alias given to it (#878), else its own
+    /// name.
     pub(crate) name: String,
+    /// Its own name, as its server or file has it.
+    pub(crate) own_name: String,
     /// The account it belongs to, named as elsewhere here.
     pub(crate) account: Option<String>,
     /// The address its account schedules meetings as, the organizer of
@@ -50,9 +52,17 @@ pub(crate) struct CalInfo {
     pub(crate) parent: String,
     /// The provider whose server drops an event's own color (RFC 7986
     /// `COLOR`) and gives the event back in the calendar's, when it does.
+    /// Google keeps one of its own all the same (`google_colors`).
     pub(crate) drops_event_color: Option<String>,
     /// Its server moves a repeating task on by itself once it is completed.
     pub(crate) repeats_tasks: bool,
+}
+
+impl CalInfo {
+    /// Whether Google serves it, however it was set up.
+    pub(crate) fn on_google(&self) -> bool {
+        self.drops_event_color.as_deref() == Some("Google")
+    }
 }
 
 impl CalInfo {
@@ -97,7 +107,12 @@ pub(crate) fn has_home() -> bool {
 /// of an account set up twice (#845).
 pub(crate) fn calendars(backend: Backend, names: AccountNames) -> Result<Vec<CalInfo>, String> {
     let prefs = super::prefs::CalendarPrefs::load();
-    Ok(in_use(listed(backend, names, &prefs.duplicates)?, &prefs.left_out))
+    let cals = in_use(listed(backend, names, &prefs.duplicates)?, &prefs.left_out);
+    if backend == Backend::Eds {
+        let google: Vec<&str> = cals.iter().filter(|c| c.on_google()).map(|c| c.uid.as_str()).collect();
+        google_colors::keep(&google);
+    }
+    Ok(cals)
 }
 
 /// The accounts set up in more than one place whose calendars show twice,
@@ -149,9 +164,20 @@ pub(crate) fn every_calendar(backend: Backend, names: AccountNames) -> Result<Ve
 fn listed(backend: Backend, names: AccountNames, duplicates: &[Choice]) -> Result<Vec<CalInfo>, String> {
     match backend {
         Backend::Eds => super::eds::calendars(names, duplicates).ok_or_else(crate::contacts::directory::eds_source::not_available),
-        Backend::Files => Ok(super::files::calendars()),
-        Backend::Demo => Ok(super::demo::calendars()),
+        Backend::Files => Ok(aliased(super::files::calendars())),
+        Backend::Demo => Ok(aliased(super::demo::calendars())),
     }
+}
+
+/// `cals` under the aliases given to them; EDS's are named as they are read.
+fn aliased(mut cals: Vec<CalInfo>) -> Vec<CalInfo> {
+    let mut aliases = super::prefs::CalendarPrefs::load().aliases;
+    for c in &mut cals {
+        if let Some(alias) = aliases.remove(&c.uid) {
+            c.name = alias;
+        }
+    }
+    cals
 }
 
 /// What a calendar holds, read.
@@ -169,16 +195,43 @@ pub(crate) struct Loaded {
 
 /// Read every event of `cal`.
 pub(crate) fn load(backend: Backend, cal: &CalInfo) -> Result<Loaded, String> {
-    let began = std::time::Instant::now();
-    let mut r = match backend {
+    load_with(backend, cal, || match backend {
         Backend::Eds => super::eds_cal::load(cal),
         Backend::Files => super::files::load(cal),
         Backend::Demo => Ok(super::demo::load(cal)),
-    };
+    })
+}
+
+/// Apply the same cached event colors to a partial EDS read.
+pub(crate) fn load_panel(cal: &CalInfo, day: chrono::NaiveDate, ahead: u32) -> Result<Loaded, String> {
+    load_with(Backend::Eds, cal, || super::eds_cal::load_panel(cal, day, ahead))
+}
+
+fn load_with(
+    backend: Backend,
+    cal: &CalInfo,
+    read: impl FnOnce() -> Result<Loaded, String>,
+) -> Result<Loaded, String> {
+    let began = std::time::Instant::now();
+    let mut r = read();
     if let Ok(l) = &mut r {
         l.read_at = Some(began);
+        if has_google_colors(backend, cal) {
+            google_colors::paint(cal, &mut l.book, &mut l.zones);
+        }
     }
     r
+}
+
+/// Whether `cal`'s events have their colors from Google's own API (#756).
+fn has_google_colors(backend: Backend, cal: &CalInfo) -> bool {
+    backend == Backend::Eds && cal.on_google() && !cal.tasks
+}
+
+/// Ask Google which events of `cal` changed color, which EDS doesn't tell.
+/// True when the calendar should be read again.
+pub(crate) fn sync_colors(backend: Backend, cal: &CalInfo) -> bool {
+    has_google_colors(backend, cal) && google_colors::sync(cal)
 }
 
 /// Ask `cal` to fetch what changed on its server.
@@ -235,6 +288,14 @@ pub(crate) fn on_change(bus: &str, path: &str, f: impl Fn() + 'static) -> Option
 /// for a server that knows no zones of its own.
 pub(crate) fn apply(backend: Backend, cal: &CalInfo, changes: &[Change]) -> Result<(), String> {
     match backend {
+        Backend::Eds if has_google_colors(backend, cal) => {
+            let colors = google_colors::plan(cal, changes);
+            if let Err(e) = super::eds_cal::apply(cal, changes) {
+                colors.drop_pending();
+                return Err(e);
+            }
+            colors.carry_out(cal)
+        }
         Backend::Eds => super::eds_cal::apply(cal, changes),
         Backend::Files => super::files::apply(cal, changes),
         Backend::Demo => super::demo::apply(cal, changes),
@@ -300,39 +361,6 @@ pub(crate) fn delete_calendar(backend: Backend, cal: &CalInfo) -> Result<(), Str
     }
 }
 
-/// Add every event in an `.ics` document to `cal`: answers how many.
-/// Events already there (by UID) are replaced, so importing twice is safe.
-pub(crate) fn import(backend: Backend, cal: &CalInfo, text: &str) -> Result<usize, String> {
-    let mut changes = Vec::new();
-    let mut zones = Vec::new();
-    for node in Node::parse_all(text) {
-        let parts: Vec<Node> = if node.name == "VCALENDAR" {
-            node.children
-        } else {
-            vec![node]
-        };
-        for part in parts {
-            match part.name.as_str() {
-                "VEVENT" | "VTODO" => changes.push(Change::Create(part)),
-                "VTIMEZONE" => zones.push(part),
-                _ => {}
-            }
-        }
-    }
-    if changes.is_empty() {
-        return Err(crate::i18n::i18n("The file holds no events."));
-    }
-    let count = changes
-        .iter()
-        .filter(|c| matches!(c, Change::Create(n) if n.prop("RECURRENCE-ID").is_none()))
-        .count();
-    if backend == Backend::Eds {
-        super::eds_cal::add_zones(cal, &zones);
-    }
-    apply(backend, cal, &changes)?;
-    Ok(count)
-}
-
 /// `changes` made to a calendar's loaded copy, as the store will make them.
 pub(crate) fn apply_local(book: &mut Book, changes: &[Change]) {
     for c in changes {
@@ -369,6 +397,7 @@ mod tests {
         CalInfo {
             uid: uid.into(),
             name: uid.into(),
+            own_name: uid.into(),
             account: None,
             address: None,
             color: "#3584e4".into(),

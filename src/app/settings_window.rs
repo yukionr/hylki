@@ -9,6 +9,7 @@ use crate::ui::accounts::{AccountsOutput, AccountsWindow};
 use crate::ui::preferences::{PrefInit, PrefInput, PrefOutput, Preferences};
 
 use super::demo::demo_mode;
+use super::filter_run::FilterScope;
 use super::model::AppModel;
 use super::msg::AppMsg;
 use crate::ui::dialog::confirm_destructive;
@@ -223,6 +224,7 @@ impl AppModel {
             list_pills_below: self.list_pills_below,
             list_follows_window: self.mail_split.follows(),
             list_search_open: self.list_search_open,
+            list_recent_button: self.list_recent_button,
             contacts_search_open: self.contacts_search_open,
             contact_names: self.contact_names,
             reply_to_sender: self.reply_to_sender,
@@ -450,7 +452,7 @@ impl AppModel {
                 AccountsOutput::AddBlacklist(addr) => AppMsg::AddBlacklist(addr),
                 AccountsOutput::RemoveBlacklist(addr) => AppMsg::RemoveBlacklist(addr),
                 AccountsOutput::SetFilters(rules) => AppMsg::SetFilters(rules),
-                AccountsOutput::ApplyFilters => AppMsg::ApplyFilters(Vec::new()),
+                AccountsOutput::ApplyFilters => AppMsg::ApplyFilters(FilterScope::Inboxes),
                 AccountsOutput::SetTags(tags) => AppMsg::SetTags(tags),
                 AccountsOutput::SetSmartFolders(folders) => AppMsg::SetSmartFolders(folders),
                 AccountsOutput::FindTags => AppMsg::FindTags,

@@ -4,12 +4,18 @@
 use adw::prelude::*;
 use relm4::prelude::*;
 
+use crate::config::ReadingPane;
 use crate::i18n::{i18n, i18n_noop};
 use crate::models::FolderKind;
 use crate::ui::preferences::PrefOutput;
-use crate::ui::keymap::{help_rows, Group, Scheme};
+use crate::ui::keymap::{
+    action_named, held_key, held_shortcut, help_rows, Command, Group, Scheme, Shortcut,
+};
 use crate::ui::sidebar::CtxAction;
 
+use super::filter_run::FilterScope;
+use super::palette_actions::{contacts_key, key_of, view_key};
+use super::palette_here::merged;
 use super::read_history::HistoryStep;
 use super::types::UnifiedView;
 use super::{AppModel, AppMsg};
@@ -23,10 +29,7 @@ pub(super) fn palette_key(sender: &ComponentSender<AppModel>) -> gtk::EventContr
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     let s = sender.input_sender().clone();
     keys.connect_key_pressed(move |keys, keyval, _, state| {
-        use gtk::gdk::ModifierType as M;
-        let mods = state & (M::CONTROL_MASK | M::SHIFT_MASK | M::ALT_MASK | M::SUPER_MASK);
-        let ctrl = mods == M::CONTROL_MASK || mods == M::CONTROL_MASK | M::SHIFT_MASK;
-        if ctrl && matches!(keyval, gtk::gdk::Key::k | gtk::gdk::Key::K) {
+        if let Some((_, Shortcut::Run(Command::Palette(actions)))) = held_shortcut(keyval, state) {
             // Not over a dialog already up, the palette itself among them.
             let dialog = keys.widget().is_some_and(|w| {
                 w.downcast_ref::<adw::ApplicationWindow>()
@@ -40,7 +43,7 @@ pub(super) fn palette_key(sender: &ComponentSender<AppModel>) -> gtk::EventContr
             if dialog {
                 return gtk::glib::Propagation::Proceed;
             }
-            let _ = s.send(AppMsg::CommandPalette(mods.contains(M::SHIFT_MASK)));
+            let _ = s.send(AppMsg::CommandPalette(actions));
             return gtk::glib::Propagation::Stop;
         }
         gtk::glib::Propagation::Proceed
@@ -48,34 +51,63 @@ pub(super) fn palette_key(sender: &ComponentSender<AppModel>) -> gtk::EventContr
     keys
 }
 
-/// A menu entry that shows its keys even though they belong to another
-/// action (see `accounts-key`).
-pub(super) fn keyed_item(label: &str, action: &str, accel: &str) -> gtk::gio::MenuItem {
+/// A menu entry that shows the keys of its action even though they belong
+/// to another (see `accounts-key`) or are read by a phone's sheet.
+pub(super) fn keyed_item(label: &str, action: &str) -> gtk::gio::MenuItem {
     let item = gtk::gio::MenuItem::new(Some(label), Some(action));
-    item.set_attribute_value("accel", Some(&accel.to_variant()));
+    show_key(&item, action);
     item
 }
 
+fn show_key(item: &gtk::gio::MenuItem, action: &str) {
+    let key = action_named(action)
+        .and_then(held_key)
+        .map(|k| k.accel().to_variant());
+    item.set_attribute_value("accel", key.as_ref());
+}
+
+/// Give the entries `keyed_item` made in `menu` the keys as they are now.
+/// An item in a menu is fixed, so each is replaced.
+pub(super) fn rekey_menu(menu: &gtk::gio::Menu) {
+    for i in 0..menu.n_items() {
+        for link in ["section", "submenu"] {
+            if let Some(inner) = menu.item_link(i, link).and_downcast::<gtk::gio::Menu>() {
+                rekey_menu(&inner);
+            }
+        }
+        let action = menu
+            .item_attribute_value(i, "action", Some(gtk::glib::VariantTy::STRING))
+            .and_then(|v| v.get::<String>());
+        let Some(action) = action.filter(|a| KEYED_ITEMS.contains(&a.as_str())) else {
+            continue;
+        };
+        let item = gtk::gio::MenuItem::from_model(menu, i);
+        show_key(&item, &action);
+        menu.remove(i);
+        menu.insert_item(i, &item);
+    }
+}
+
+/// The actions of the entries made with [`keyed_item`].
+const KEYED_ITEMS: [&str; 7] = [
+    "app.classic-layout",
+    "app.show-accounts",
+    "app.compose-button",
+    "app.day-panel",
+    "app.task-panel",
+    "app.toggle-sidebar",
+    "win.console",
+];
+
 /// The rows of the reference window that no setting changes, by section:
-/// the single keys' own rows come first, from the keymap's table (#803).
+/// the others come first, from the keymap's table (#803).
 const FIXED_HELP: [(Group, &[(&str, &str)]); 4] = [
     (
         Group::Move,
-        &[
-            (
-                "→  and  ←",
-                i18n_noop("Open or fold a conversation in the list"),
-            ),
-            (
-                "Alt+←  /  Alt+→",
-                i18n_noop("Back to the message read before, or forward again"),
-            ),
-            (
-                "Ctrl+Tab",
-                i18n_noop("Switch to the message read before, and back"),
-            ),
-            ("Ctrl+Shift+Tab", i18n_noop("Recently Read")),
-        ],
+        &[(
+            "→  /  ←",
+            i18n_noop("Open or fold a conversation in the list"),
+        )],
     ),
     (
         Group::Act,
@@ -85,20 +117,11 @@ const FIXED_HELP: [(Group, &[(&str, &str)]); 4] = [
                 i18n_noop("Add or remove a tag (the first nine, in Settings order)"),
             ),
             ("0", i18n_noop("Remove every tag")),
-            ("Ctrl+U", i18n_noop("View Source")),
-            (
-                "Ctrl+Shift+T",
-                i18n_noop("Show the plain text or the formatted text"),
-            ),
-            ("Ctrl+I", i18n_noop("Load remote content")),
-            ("Ctrl+P", i18n_noop("Print the message you are reading")),
-            ("Ctrl+Shift+P", i18n_noop("Preview before printing")),
         ],
     ),
     (
         Group::Write,
         &[
-            ("Ctrl+Shift+N", i18n_noop("New message from a template")),
             ("Ctrl+Enter", i18n_noop("Send the message you are writing")),
             ("Ctrl+Shift+A", i18n_noop("Attach files")),
             (
@@ -130,45 +153,16 @@ const FIXED_HELP: [(Group, &[(&str, &str)]); 4] = [
                 "Ctrl+Z",
                 i18n_noop("Undo the last action, or the last edit while you are writing"),
             ),
-            ("Ctrl+Shift+Z", i18n_noop("Redo it (Ctrl+Y does the same)")),
-            (
-                "Ctrl+Shift+S",
-                i18n_noop("Show the status bar (also: long-press Refresh)"),
-            ),
-            (
-                "Ctrl+Shift+A",
-                i18n_noop("Show or hide the accounts in the sidebar"),
-            ),
-            ("F9", i18n_noop("Collapse or expand the sidebar")),
-            ("Ctrl+Shift+F", i18n_noop("Turn Focus Mode on or off")),
-            ("F11", i18n_noop("Turn fullscreen on or off")),
-            ("Ctrl+T", i18n_noop("Turn conversation grouping on or off")),
-            (
-                "Ctrl+Alt+1  /  2  /  3",
-                i18n_noop("Reading pane right of the list, below it, or off"),
-            ),
-            ("Ctrl++  /  Ctrl+-", i18n_noop("Zoom the message in or out")),
-            ("Ctrl+0", i18n_noop("Reset the message zoom")),
-            ("Ctrl+O", i18n_noop("Open a message or mbox file")),
-            ("Ctrl+,", i18n_noop("Settings")),
+            ("Ctrl+Shift+Z", i18n_noop("Redo it (Ctrl+Y does the same while you are writing)")),
             (
                 "Ctrl+F",
                 i18n_noop("Search the Settings window, when it is open"),
-            ),
-            (
-                "Ctrl+Shift+C",
-                i18n_noop("Show the console (when Console mode is on in Settings)"),
             ),
             (
                 "Ctrl+W",
                 i18n_noop("Close the window (background sync keeps running)"),
             ),
             ("Ctrl+Q", i18n_noop("Quit Hylki entirely")),
-            (
-                "Ctrl+K",
-                i18n_noop("Command palette: search actions, folders and tags"),
-            ),
-            ("Ctrl+Shift+K", i18n_noop("Command palette, actions only")),
         ],
     ),
 ];
@@ -208,8 +202,8 @@ const GMAIL_SEQUENCES: [(Group, &[(&str, &str)]); 2] = [
     ),
 ];
 
-/// The reference window's sections under `scheme`, translated: the single
-/// keys as they are now, then the keys that stay.
+/// The reference window's sections under `scheme`, translated: the keys
+/// Settings can change as they are now, then those that stay.
 fn help_sections(scheme: Scheme) -> Vec<(String, Vec<(String, String)>)> {
     let fixed = |table: &[(Group, &[(&str, &str)])], group: Group| -> Vec<(String, String)> {
         table
@@ -239,14 +233,15 @@ fn help_sections(scheme: Scheme) -> Vec<(String, Vec<(String, String)>)> {
 }
 
 impl AppModel {
-    /// What the command palette offers now (#399): the actions that apply
-    /// to what is open or selected, then the views, every account's folders
-    /// and the tags.
+    /// What the command palette offers now (#399): what the composer or the
+    /// calendar in use has keys for, the actions that apply to what is open
+    /// or selected, then the views, every account's folders and the tags.
     pub(super) fn command_palette_entries(
         &self,
         sender: &ComponentSender<Self>,
     ) -> Vec<crate::ui::command_palette::Entry> {
         use crate::ui::command_palette::Entry;
+        let here = self.here_entries();
         let mut out = Vec::new();
         let action = i18n("Action");
         let mut add = |title: String, detail: &str, key: &str, msg: fn() -> AppMsg| {
@@ -261,30 +256,30 @@ impl AppModel {
                 }),
             });
         };
-        add(i18n("New Message"), &action, "Ctrl+N", || AppMsg::Compose);
+        add(i18n("New Message"), &action, &key_of(Shortcut::Compose), || AppMsg::Compose);
         add(
             i18n("New Message from Template"),
             &action,
-            "Ctrl+Shift+N",
+            &key_of(Shortcut::Run(Command::NewFromTemplate)),
             || AppMsg::NewFromTemplate,
         );
         if self.reply_target().is_some() {
-            add(i18n("Reply"), &action, "Ctrl+R", || AppMsg::Reply);
-            add(i18n("Reply to All"), &action, "Ctrl+Shift+R", || {
+            add(i18n("Reply"), &action, &key_of(Shortcut::Reply), || AppMsg::Reply);
+            add(i18n("Reply to All"), &action, &key_of(Shortcut::ReplyAll), || {
                 AppMsg::ReplyAll
             });
-            add(i18n("Forward"), &action, "", || AppMsg::Forward);
+            add(i18n("Forward"), &action, &key_of(Shortcut::Forward), || AppMsg::Forward);
             add(i18n("Edit as New Message"), &action, "", || {
                 AppMsg::EditAsNewCurrent
             });
-            add(i18n("View Source"), &action, "Ctrl+U", || {
+            add(i18n("View Source"), &action, &key_of(Shortcut::Run(Command::ViewSource)), || {
                 AppMsg::ViewSource
             });
             add(i18n("Save as File…"), &action, "", || {
                 AppMsg::SaveAsFileCurrent
             });
-            add(i18n("Print Message…"), &action, "Ctrl+P", || AppMsg::PrintMessage);
-            add(i18n("Print Preview"), &action, "Ctrl+Shift+P", || {
+            add(i18n("Print Message…"), &action, &key_of(Shortcut::Run(Command::Print)), || AppMsg::PrintMessage);
+            add(i18n("Print Preview"), &action, &key_of(Shortcut::Run(Command::PrintPreview)), || {
                 AppMsg::PrintPreview
             });
             add(i18n("Find in Message"), &action, "", || {
@@ -292,69 +287,77 @@ impl AppModel {
             });
         }
         if self.acts_on_selection() {
-            add(i18n("Archive"), &action, "", || AppMsg::Archive);
+            add(i18n("Archive"), &action, &key_of(Shortcut::Archive), || AppMsg::Archive);
             if self.snooze_offered() {
-                add(i18n("Snooze"), &action, "", || AppMsg::SnoozeMenu);
+                add(i18n("Snooze"), &action, &key_of(Shortcut::Snooze), || AppMsg::SnoozeMenu);
             }
             add(i18n("Delete"), &action, "Delete", || AppMsg::Delete);
             add(i18n("Delete Permanently"), &action, "Shift+Delete", || {
                 AppMsg::DeleteForever
             });
-            add(i18n("Mark as Spam"), &action, "", || AppMsg::MarkSpam);
-            add(i18n("Star or Remove Star"), &action, "", || {
+            add(i18n("Mark as Spam"), &action, &key_of(Shortcut::Spam), || AppMsg::MarkSpam);
+            add(i18n("Star or Remove Star"), &action, &key_of(Shortcut::Star), || {
                 AppMsg::ToggleStar
             });
-            add(i18n("Mark as Read or Unread"), &action, "", || {
+            add(i18n("Mark as Read or Unread"), &action, &key_of(Shortcut::ToggleRead), || {
                 AppMsg::ToggleReadCurrent
             });
-            add(i18n("Move to Folder"), &action, "", || AppMsg::MoveToMenu);
-            add(i18n("Tags"), &action, "", || AppMsg::ReaderTagMenu);
+            add(i18n("Move to Folder"), &action, &key_of(Shortcut::MoveTo), || AppMsg::MoveToMenu);
+            add(i18n("Tags"), &action, &key_of(Shortcut::Label), || AppMsg::ReaderTagMenu);
+        }
+        if !self.filters.is_empty() {
+            add(i18n("Apply Filters"), &action, &key_of(Shortcut::Run(Command::ApplyFilters)), || {
+                AppMsg::ApplyFilters(FilterScope::OnShow)
+            });
         }
         // The messages read before (#824).
         if self.read_history.can_go_back() {
-            add(i18n("Go Back"), &action, "Alt+←", || {
+            add(i18n("Go Back"), &action, &key_of(Shortcut::Run(Command::GoBack)), || {
                 AppMsg::History(HistoryStep::Back)
             });
         }
         if self.read_history.can_go_forward() {
-            add(i18n("Go Forward"), &action, "Alt+→", || {
+            add(i18n("Go Forward"), &action, &key_of(Shortcut::Run(Command::GoForward)), || {
                 AppMsg::History(HistoryStep::Forward)
             });
         }
-        add(i18n("Recently Read"), &action, "Ctrl+Shift+Tab", || {
+        add(i18n("Recently Read"), &action, &key_of(Shortcut::RecentlyRead), || {
             AppMsg::History(HistoryStep::Menu)
         });
-        add(i18n("Open Message File…"), &action, "Ctrl+O", || {
+        add(i18n("Open Message File…"), &action, &key_of(Shortcut::Run(Command::OpenFile)), || {
             AppMsg::PickMessageFile
         });
         add(i18n("Import Mail…"), &action, "", || AppMsg::ImportMail);
         add(i18n("Undo"), &action, "Ctrl+Z", || AppMsg::Undo);
         add(i18n("Redo"), &action, "Ctrl+Shift+Z", || AppMsg::Redo);
-        add(i18n("Check for New Mail"), &action, "F5", || {
+        add(i18n("Check for New Mail"), &action, &key_of(Shortcut::Refresh), || {
             AppMsg::Refresh
         });
-        add(i18n("Search Messages"), &action, "Ctrl+F", || {
-            AppMsg::OpenListSearch
-        });
-        add(i18n("Expand or Collapse the Sidebar"), &action, "F9", || {
+        // In a composer or the calendar that searches there, which they list.
+        if here.is_empty() {
+            add(i18n("Search Messages"), &action, &key_of(Shortcut::Search), || {
+                AppMsg::OpenListSearch
+            });
+        }
+        add(i18n("Expand or Collapse the Sidebar"), &action, &key_of(Shortcut::Run(Command::Sidebar)), || {
             AppMsg::ToggleSidebar
         });
-        add(i18n("Show Reading Pane on the Right"), &action, "Ctrl+Alt+1", || {
-            AppMsg::SetReadingPane(crate::config::ReadingPane::Right)
+        add(i18n("Show Reading Pane on the Right"), &action, &key_of(Shortcut::Run(Command::Pane(ReadingPane::Right))), || {
+            AppMsg::SetReadingPane(ReadingPane::Right)
         });
-        add(i18n("Show Reading Pane Below the List"), &action, "Ctrl+Alt+2", || {
-            AppMsg::SetReadingPane(crate::config::ReadingPane::Below)
+        add(i18n("Show Reading Pane Below the List"), &action, &key_of(Shortcut::Run(Command::Pane(ReadingPane::Below))), || {
+            AppMsg::SetReadingPane(ReadingPane::Below)
         });
-        add(i18n("Hide Reading Pane"), &action, "Ctrl+Alt+3", || {
-            AppMsg::SetReadingPane(crate::config::ReadingPane::Off)
+        add(i18n("Hide Reading Pane"), &action, &key_of(Shortcut::Run(Command::Pane(ReadingPane::Off))), || {
+            AppMsg::SetReadingPane(ReadingPane::Off)
         });
         let grouping = if self.threading {
             i18n("Turn Conversation Grouping Off")
         } else {
             i18n("Turn Conversation Grouping On")
         };
-        add(grouping, &action, "Ctrl+T", || AppMsg::ToggleThreading);
-        add(i18n("Settings"), &action, "Ctrl+,", || AppMsg::OpenSettings);
+        add(grouping, &action, &key_of(Shortcut::Run(Command::Grouping)), || AppMsg::ToggleThreading);
+        add(i18n("Settings"), &action, &key_of(Shortcut::Run(Command::Settings)), || AppMsg::OpenSettings);
         add(i18n("Mail Accounts"), &action, "", || AppMsg::OpenAccounts);
         add(i18n("New Smart Folder…"), &action, "", || {
             AppMsg::SidebarContext(CtxAction::NewSmartFolder)
@@ -374,7 +377,7 @@ impl AppModel {
                     i18n("Turn Focus Mode Off")
                 },
                 detail: action.clone(),
-                key: "Ctrl+Shift+F".into(),
+                key: key_of(Shortcut::Run(Command::FocusMode)),
                 action: true,
                 run: Box::new(move || {
                     let _ = s.send(AppMsg::Pref(PrefOutput::SetFocusMode(focus)));
@@ -382,13 +385,15 @@ impl AppModel {
             });
         }
 
+        out.extend(self.more_palette_entries(sender));
+
         let view = i18n("View");
-        let mut go = |title: String, detail: String, msg: Box<dyn Fn() -> AppMsg>| {
+        let mut go = |title: String, detail: String, key: &str, msg: Box<dyn Fn() -> AppMsg>| {
             let s = sender.input_sender().clone();
             out.push(Entry {
                 title,
                 detail,
-                key: String::new(),
+                key: key.to_string(),
                 action: false,
                 run: Box::new(move || {
                     let _ = s.send(msg());
@@ -416,6 +421,7 @@ impl AppModel {
                 go(
                     crate::ui::sidebar::kind_label(kind),
                     every.clone(),
+                    view_key(kind),
                     Box::new(move || AppMsg::UnifiedSelected(UnifiedView::Kind(kind))),
                 );
             }
@@ -423,33 +429,39 @@ impl AppModel {
         go(
             i18n("Contacts"),
             view.clone(),
+            contacts_key(),
             Box::new(|| AppMsg::OpenContacts),
         );
         if self.show_calendar {
             go(
                 i18n("Calendars"),
                 view.clone(),
+                "",
                 Box::new(|| AppMsg::ShowCalendar),
             );
             go(
                 i18n("Day Panel"),
                 view.clone(),
+                &key_of(Shortcut::Run(Command::DayPanel)),
                 Box::new(|| AppMsg::ToggleDayPanel),
             );
             go(
                 i18n("Task Panel"),
                 view.clone(),
+                &key_of(Shortcut::Run(Command::TaskPanel)),
                 Box::new(|| AppMsg::ToggleTaskPanel),
             );
         }
         go(
             i18n("Attachments"),
             view.clone(),
+            "",
             Box::new(|| AppMsg::ShowAttachments),
         );
         go(
             i18n("Outbox"),
             view.clone(),
+            "",
             Box::new(|| AppMsg::ShowOutbox),
         );
         for email in self.ordered_emails() {
@@ -462,6 +474,7 @@ impl AppModel {
                 go(
                     f.name.clone(),
                     format!("{} · {}", account.label, f.path),
+                    "",
                     Box::new(move || AppMsg::FolderSelected {
                         account_id,
                         folder_id,
@@ -477,6 +490,7 @@ impl AppModel {
             go(
                 t.name.clone(),
                 tag.clone(),
+                "",
                 Box::new(move || AppMsg::TagSelected {
                     keyword: Some(keyword.clone()),
                     account: None,
@@ -489,10 +503,11 @@ impl AppModel {
             go(
                 f.name.clone(),
                 smart.clone(),
+                "",
                 Box::new(move || AppMsg::SmartSelected(id.clone())),
             );
         }
-        out
+        merged(here, out)
     }
 
     /// A plain window listing every keyboard shortcut.
@@ -532,6 +547,7 @@ impl AppModel {
         } else {
             Scheme::Hylki
         };
+        let alternative = i18n(" or ");
         for (section, keys) in help_sections(scheme) {
             let title = gtk::Label::new(Some(section.as_str()));
             title.add_css_class("heading");
@@ -545,6 +561,7 @@ impl AppModel {
             list.set_selection_mode(gtk::SelectionMode::None);
             for (key, what) in keys {
                 let row = adw::ActionRow::builder().title(what).build();
+                let key = key.replace(" or ", &alternative);
                 let label = gtk::Label::new(Some(key.as_str()));
                 label.add_css_class("shortcut-key");
                 label.set_valign(gtk::Align::Center);
@@ -638,7 +655,6 @@ impl AppModel {
             self.help_menu.append_item(&keyed_item(
                 &i18n("Console"),
                 "win.console",
-                "<Ctrl><Shift>c",
             ));
         }
         self.help_menu.append(
@@ -686,8 +702,15 @@ mod tests {
             "/  or  Ctrl+F",
             "Ctrl+.  or  Ctrl+;",
             "F5",
-            "Alt+←  /  Alt+→",
+            "Alt+←",
+            "Alt+→",
             "Ctrl+Tab",
+            "Ctrl+H",
+            "Ctrl+K",
+            "Ctrl+Shift+F",
+            "Ctrl+Alt+2",
+            "Ctrl+,",
+            "Ctrl+Z",
         ] {
             assert!(documented.iter().any(|d| d == key), "{key} is not in the reference");
         }
@@ -708,10 +731,44 @@ mod tests {
         }
     }
 
+    /// The menus' entries follow a changed key, in submenus as well, and
+    /// lose it when it is taken off.
+    #[test]
+    fn the_menus_follow_a_change() {
+        use crate::ui::keymap::{bindings, held_assign, held_clear, Combo};
+        crate::ui::keymap::set_key_changes(Default::default());
+        let section = gtk::gio::Menu::new();
+        section.append(Some("Focus Mode"), Some("app.focus-mode"));
+        section.append_item(&keyed_item("Show Accounts", "app.show-accounts"));
+        let layout = gtk::gio::Menu::new();
+        layout.append_section(None, &section);
+        let menu = gtk::gio::Menu::new();
+        menu.append_submenu(Some("Layout"), &layout);
+        let accel = || {
+            section
+                .item_attribute_value(1, "accel", None)
+                .and_then(|v| v.get::<String>())
+        };
+        assert_eq!(accel().as_deref(), Some("<Control><Shift>a"));
+        let accounts = bindings(Scheme::Hylki).find(|b| b.id == "show-accounts").unwrap();
+        held_assign(accounts, Combo::parse("<Control>j").unwrap());
+        rekey_menu(&menu);
+        assert_eq!(accel().as_deref(), Some("<Control>j"));
+        held_clear(accounts);
+        rekey_menu(&menu);
+        assert_eq!(accel(), None);
+        assert_eq!((menu.n_items(), section.n_items()), (1, 2));
+        // Every entry that shows a key has an action in the table.
+        for action in KEYED_ITEMS {
+            assert!(action_named(action).is_some(), "{action}");
+        }
+        crate::ui::keymap::set_key_changes(Default::default());
+    }
+
     /// A key changed in Settings is the one the reference names (#803).
     #[test]
     fn the_reference_follows_a_change() {
-        use crate::ui::keymap::{assign, bindings};
+        use crate::ui::keymap::{assign, bindings, held_assign, Combo};
         let mark_read = bindings(Scheme::Hylki)
             .find(|b| b.id == "mark-read")
             .unwrap();
@@ -722,6 +779,13 @@ mod tests {
             .collect();
         assert!(rows.iter().any(|(k, w)| k == "r" && w == "Mark as read"));
         assert!(rows.iter().any(|(k, w)| k == "Ctrl+R" && w == "Reply"));
+        // A held one as well (#824).
+        let archive = bindings(Scheme::Hylki).find(|b| b.id == "archive").unwrap();
+        held_assign(archive, Combo::parse("<Control>e").unwrap());
+        assert!(help_sections(Scheme::Hylki)
+            .iter()
+            .flat_map(|(_, rows)| rows)
+            .any(|(k, w)| k == "a  or  Ctrl+E" && w == "Archive"));
         crate::ui::keymap::set_key_changes(Default::default());
     }
 }

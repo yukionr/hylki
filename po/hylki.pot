@@ -428,10 +428,10 @@ msgstr ""
 msgid "There is no data folder to keep calendars in."
 msgstr ""
 
-msgid "Subscriptions need Evolution Data Server, which is not available."
+msgid "Google did not take the color ({e})"
 msgstr ""
 
-msgid "The file holds no events."
+msgid "Subscriptions need Evolution Data Server, which is not available."
 msgstr ""
 
 msgid "A group needs a name."
@@ -557,6 +557,99 @@ msgstr ""
 msgid "Hylki Address Book"
 msgstr ""
 
+msgid "Enter the password to sign in."
+msgstr ""
+
+msgid "The system keyring did not answer."
+msgstr ""
+
+msgid ""
+"GNOME Online Accounts could not sign in. Check the account in GNOME Settings."
+msgstr ""
+
+msgid "No address books were found at this address."
+msgstr ""
+
+msgid "The server did not take it."
+msgstr ""
+
+msgid "This account does not let Hylki use its contacts."
+msgstr ""
+
+msgid "The contact was saved, but Microsoft 365 did not take its photo."
+msgstr ""
+
+msgid "The server is not available right now."
+msgstr ""
+
+#. Changing all the while on the server: the next round tries again.
+msgid "It was changed somewhere else."
+msgstr ""
+
+msgid "It is not on the server any more."
+msgstr ""
+
+msgid "The server did not accept the user name or password."
+msgstr ""
+
+msgid "The server sent Hylki on to {address}, which is not secure."
+msgstr ""
+
+msgid "The server did not accept the sign-in of GNOME Online Accounts."
+msgstr ""
+
+msgid "The server redirects without end."
+msgstr ""
+
+msgid "The server’s certificate could not be verified."
+msgstr ""
+
+msgid "Could not connect to {server}."
+msgstr ""
+
+msgid "The server answered {status}: {message}"
+msgstr ""
+
+msgid "The server answered {status}."
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "It was changed somewhere else, so it was kept."
+msgstr ""
+
+msgid "It was changed somewhere else too, so both versions were kept."
+msgstr ""
+
+msgid ""
+"{name} could not be saved on the server and is now in the Hylki Address "
+"Book. {reason}"
+msgstr ""
+
+msgid ""
+"{name} was never sent to its server and is now in the Hylki Address Book."
+msgstr ""
+
+msgid "This contact is no longer in the address book."
+msgstr ""
+
+msgid ""
+"Microsoft 365 does not let a contact’s photo be removed, so it was kept."
+msgstr ""
+
+msgid "{name}: It was changed somewhere else too, so both versions were kept."
+msgstr ""
+
+msgid "This address book is no longer there."
+msgstr ""
+
+msgid "This address book cannot be changed."
+msgstr ""
+
+msgid "The change is kept here until {account} can sign in. {reason}"
+msgstr ""
+
 msgid "On This Computer"
 msgstr ""
 
@@ -570,15 +663,6 @@ msgid "“{text}” is not a server address."
 msgstr ""
 
 msgid "The address must start with https:// or http://."
-msgstr ""
-
-msgid "Enter the password to sign in."
-msgstr ""
-
-msgid "The server did not accept the user name or password."
-msgstr ""
-
-msgid "The server’s certificate could not be verified."
 msgstr ""
 
 msgid "The server’s certificate could not be verified: {error}"
@@ -780,6 +864,15 @@ msgid ""
 msgstr ""
 
 msgid "The forward of filter {rule} is waiting in the Outbox"
+msgstr ""
+
+msgid "Select the messages to apply filters to."
+msgstr ""
+
+msgid "Filters cannot be applied in this folder."
+msgstr ""
+
+msgid "Filters are still being applied."
 msgstr ""
 
 msgid "No filters to apply here yet"
@@ -1022,6 +1115,35 @@ msgid "Your answer has been sent: maybe."
 msgstr ""
 
 msgid "Your answer has been sent: declined."
+msgstr ""
+
+msgid "Search messages (Ctrl+F)"
+msgstr ""
+
+msgid "Search Messages"
+msgstr ""
+
+msgid "Recently Read (Ctrl+H)"
+msgstr ""
+
+msgid "Recently Read"
+msgstr ""
+
+msgid "Find in message (Ctrl+F)"
+msgstr ""
+
+msgid "Find in Message"
+msgstr ""
+
+#. The preview, not the print dialog: it shows what will come
+#. out and prints from there (#359).
+msgid "Print Preview (Ctrl+Shift+P)"
+msgstr ""
+
+msgid "Task Panel (Ctrl+Shift+O)"
+msgstr ""
+
+msgid "Day Panel (Ctrl+Shift+D)"
 msgstr ""
 
 msgid "Retry"
@@ -1315,34 +1437,10 @@ msgstr ""
 msgid "Open or fold a conversation in the list"
 msgstr ""
 
-msgid "Back to the message read before, or forward again"
-msgstr ""
-
-msgid "Switch to the message read before, and back"
-msgstr ""
-
-msgid "Recently Read"
-msgstr ""
-
 msgid "Add or remove a tag (the first nine, in Settings order)"
 msgstr ""
 
 msgid "Remove every tag"
-msgstr ""
-
-msgid "Show the plain text or the formatted text"
-msgstr ""
-
-msgid "Load remote content"
-msgstr ""
-
-msgid "Print the message you are reading"
-msgstr ""
-
-msgid "Preview before printing"
-msgstr ""
-
-msgid "New message from a template"
 msgstr ""
 
 msgid "Send the message you are writing"
@@ -1369,55 +1467,16 @@ msgstr ""
 msgid "Undo the last action, or the last edit while you are writing"
 msgstr ""
 
-msgid "Redo it (Ctrl+Y does the same)"
-msgstr ""
-
-msgid "Show the status bar (also: long-press Refresh)"
-msgstr ""
-
-msgid "Show or hide the accounts in the sidebar"
-msgstr ""
-
-msgid "Collapse or expand the sidebar"
-msgstr ""
-
-msgid "Turn Focus Mode on or off"
-msgstr ""
-
-msgid "Turn fullscreen on or off"
-msgstr ""
-
-msgid "Turn conversation grouping on or off"
-msgstr ""
-
-msgid "Reading pane right of the list, below it, or off"
-msgstr ""
-
-msgid "Zoom the message in or out"
-msgstr ""
-
-msgid "Reset the message zoom"
-msgstr ""
-
-msgid "Open a message or mbox file"
+msgid "Redo it (Ctrl+Y does the same while you are writing)"
 msgstr ""
 
 msgid "Search the Settings window, when it is open"
-msgstr ""
-
-msgid "Show the console (when Console mode is on in Settings)"
 msgstr ""
 
 msgid "Close the window (background sync keeps running)"
 msgstr ""
 
 msgid "Quit Hylki entirely"
-msgstr ""
-
-msgid "Command palette: search actions, folders and tags"
-msgstr ""
-
-msgid "Command palette, actions only"
 msgstr ""
 
 msgid "Preview the highlighted attachment"
@@ -1468,9 +1527,6 @@ msgstr ""
 msgid "Reply to All"
 msgstr ""
 
-msgid "Find in Message"
-msgstr ""
-
 msgid "Delete Permanently"
 msgstr ""
 
@@ -1483,6 +1539,9 @@ msgstr ""
 msgid "Move to Folder"
 msgstr ""
 
+msgid "Apply Filters"
+msgstr ""
+
 msgid "Go Back"
 msgstr ""
 
@@ -1493,9 +1552,6 @@ msgid "Redo"
 msgstr ""
 
 msgid "Check for New Mail"
-msgstr ""
-
-msgid "Search Messages"
 msgstr ""
 
 msgid "Expand or Collapse the Sidebar"
@@ -1558,6 +1614,10 @@ msgid ""
 "Single-key shortcuts are switched off. Turn them on in Settings → System."
 msgstr ""
 
+#. Every condition, joined the way the rule combines them (#192).
+msgid " or "
+msgstr ""
+
 msgid "Your tags"
 msgstr ""
 
@@ -1574,6 +1634,205 @@ msgid "Show Status Bar"
 msgstr ""
 
 msgid "Console"
+msgstr ""
+
+msgid "Next Message"
+msgstr ""
+
+msgid "Previous Message"
+msgstr ""
+
+msgid "Open the Selected Message"
+msgstr ""
+
+msgid "Back to the Message List"
+msgstr ""
+
+msgid "Next Message in the Conversation"
+msgstr ""
+
+msgid "Previous Message in the Conversation"
+msgstr ""
+
+msgid "Expand Every Message of the Conversation"
+msgstr ""
+
+msgid "Collapse Every Message of the Conversation"
+msgstr ""
+
+msgid "Open Every Conversation in the List"
+msgstr ""
+
+msgid "Fold Every Conversation in the List"
+msgstr ""
+
+msgid "Switch to the Message Read Before"
+msgstr ""
+
+msgid "New Message in a Window"
+msgstr ""
+
+msgid "Reply in a Window"
+msgstr ""
+
+msgid "Reply to All in a Window"
+msgstr ""
+
+msgid "Forward in a Window"
+msgstr ""
+
+msgid "Archive and Open the Older Conversation"
+msgstr ""
+
+msgid "Archive and Open the Newer Conversation"
+msgstr ""
+
+msgid "Mark as Unread from This Message On"
+msgstr ""
+
+msgid "Remove Every Tag"
+msgstr ""
+
+msgid "Select This Row"
+msgstr ""
+
+msgid "Select All"
+msgstr ""
+
+msgid "Select None"
+msgstr ""
+
+msgid "Select Read Conversations"
+msgstr ""
+
+msgid "Select Unread Conversations"
+msgstr ""
+
+msgid "Select Starred Conversations"
+msgstr ""
+
+msgid "Select Unstarred Conversations"
+msgstr ""
+
+msgid "Show Plain or Formatted Text"
+msgstr ""
+
+msgid "Load Remote Content"
+msgstr ""
+
+msgid "Zoom In"
+msgstr ""
+
+msgid "Zoom Out"
+msgstr ""
+
+msgid "Reset Zoom"
+msgstr ""
+
+msgid "Show or Hide the Accounts"
+msgstr ""
+
+msgid "Show or Hide the New Message Button"
+msgstr ""
+
+msgid "Show or Hide the Status Bar"
+msgstr ""
+
+msgid "Turn the Classic Layout On or Off"
+msgstr ""
+
+msgid "Turn Fullscreen On or Off"
+msgstr ""
+
+msgid "Add or Remove Tag: {name}"
+msgstr ""
+
+msgid "Close Window"
+msgstr ""
+
+msgid "Attach Files"
+msgstr ""
+
+msgid "Go to To"
+msgstr ""
+
+msgid "Go to Cc"
+msgstr ""
+
+msgid "Go to Bcc"
+msgstr ""
+
+msgid "Bold"
+msgstr ""
+
+msgid "Italic"
+msgstr ""
+
+msgid "Underline"
+msgstr ""
+
+msgid "Insert Emoji"
+msgstr ""
+
+msgid "Insert Merge Field"
+msgstr ""
+
+msgid "Paste as Plain Text"
+msgstr ""
+
+msgid "Find in the Text"
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "Cancel This Message"
+msgstr ""
+
+msgid "New Event"
+msgstr ""
+
+msgid "Go to Today"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Day View"
+msgstr ""
+
+msgid "Week View"
+msgstr ""
+
+msgid "Month View"
+msgstr ""
+
+msgid "Year View"
+msgstr ""
+
+msgid "List View"
+msgstr ""
+
+msgid "Search Events"
+msgstr ""
+
+msgid "Refresh Calendars"
+msgstr ""
+
+msgid "Open the Selected Event"
+msgstr ""
+
+msgid "Delete Event"
+msgstr ""
+
+msgid "Writing"
+msgstr ""
+
+#. Time.
+msgid "Calendar"
 msgstr ""
 
 msgid "Back"
@@ -2109,24 +2368,7 @@ msgstr ""
 msgid "Collapse sidebar"
 msgstr ""
 
-msgid "Search messages (Ctrl+F)"
-msgstr ""
-
 msgid "Search, filters and sort"
-msgstr ""
-
-msgid "Task Panel (Ctrl+Shift+O)"
-msgstr ""
-
-msgid "Day Panel (Ctrl+Shift+D)"
-msgstr ""
-
-#. The preview, not the print dialog: it shows what will come
-#. out and prints from there (#359).
-msgid "Print Preview (Ctrl+Shift+P)"
-msgstr ""
-
-msgid "Find in message (Ctrl+F)"
 msgstr ""
 
 msgid "Downloading attachments…"
@@ -2653,10 +2895,10 @@ msgstr ""
 msgid "DKIM (signature)"
 msgstr ""
 
-msgid "SPF (sending server)"
+msgid "Signed by: {d}"
 msgstr ""
 
-msgid "Signed by: {d}"
+msgid "SPF (sending server)"
 msgstr ""
 
 msgid "Checked by: {who}"
@@ -3266,14 +3508,13 @@ msgid "ends with"
 msgstr ""
 
 #. Every condition, joined the way the rule combines them (#192).
-msgid " or "
-msgstr ""
-
-#. Every condition, joined the way the rule combines them (#192).
 msgid " and "
 msgstr ""
 
 msgid ", tagged {tag}"
+msgstr ""
+
+msgid "only when you apply filters"
 msgstr ""
 
 msgid "Remove filter"
@@ -3313,6 +3554,9 @@ msgid "Count unread mail"
 msgstr ""
 
 msgid "Adds the folder’s unread mail to the tray icon’s count."
+msgstr ""
+
+msgid "Run only when you apply filters"
 msgstr ""
 
 msgid ""
@@ -3815,13 +4059,7 @@ msgstr[1] ""
 msgid "Version {n}"
 msgstr ""
 
-msgid "Previous"
-msgstr ""
-
 msgid "No preview available"
-msgstr ""
-
-msgid "Next"
 msgstr ""
 
 msgid "{name} · {current} of {total}"
@@ -4033,10 +4271,13 @@ msgstr ""
 msgid "Store Unencrypted"
 msgstr ""
 
-msgid "Edit Task"
+msgid "Set Alias"
 msgstr ""
 
-msgid "New Event"
+msgid "Shown here instead of “{name}”. Leave it empty to use that name."
+msgstr ""
+
+msgid "Edit Task"
 msgstr ""
 
 msgid "New Task"
@@ -4046,10 +4287,6 @@ msgid "Open in Calendar"
 msgstr ""
 
 msgid "Title"
-msgstr ""
-
-#. Time.
-msgid "Calendar"
 msgstr ""
 
 msgid "Task list"
@@ -4117,6 +4354,9 @@ msgstr ""
 msgid "Deleted “{title}”"
 msgstr ""
 
+msgid "Answered up to {date}. Later dates keep your old answer."
+msgstr ""
+
 msgid "Change a Repeating Event?"
 msgstr ""
 
@@ -4172,9 +4412,6 @@ msgid "Email Attendees"
 msgstr ""
 
 msgid "New Event Here"
-msgstr ""
-
-msgid "Go to Today"
 msgstr ""
 
 msgid "No Events Found"
@@ -4297,9 +4534,6 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
-msgid "Delete Event"
-msgstr ""
-
 msgid "Every"
 msgstr ""
 
@@ -4344,6 +4578,37 @@ msgid_plural "{n} more"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Calendar files"
+msgstr ""
+
+msgid "Import Events"
+msgstr ""
+
+msgid "Could not read the file: {e}"
+msgstr ""
+
+msgid "The file holds no events."
+msgstr ""
+
+msgid "Import {n} Event"
+msgid_plural "Import {n} Events"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Imported {n} event into {calendar}"
+msgid_plural "Imported {n} events into {calendar}"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Could not import: {e}"
+msgstr ""
+
+msgid "and {n} more"
+msgstr ""
+
 msgid "Join Meeting"
 msgstr ""
 
@@ -4354,9 +4619,6 @@ msgid "Details"
 msgstr ""
 
 msgid "{n} invited, {yes} going"
-msgstr ""
-
-msgid "and {n} more"
 msgstr ""
 
 msgid "Going"
@@ -4397,14 +4659,6 @@ msgstr ""
 msgid "Could not subscribe: {e}"
 msgstr ""
 
-msgid "Calendar files"
-msgstr ""
-
-#. The file's name says which one is being imported: a file opened
-#. from Files or a browser arrives with no chooser before it.
-msgid "Import Events"
-msgstr ""
-
 msgid "Unsubscribe from {name}?"
 msgstr ""
 
@@ -4426,20 +4680,6 @@ msgid ""
 msgstr ""
 
 msgid "Open Settings"
-msgstr ""
-
-msgid "Could not read the file: {e}"
-msgstr ""
-
-msgid "Import"
-msgstr ""
-
-msgid "Imported {n} event into {calendar}"
-msgid_plural "Imported {n} events into {calendar}"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Could not import: {e}"
 msgstr ""
 
 msgid "Previous Day"
@@ -4466,6 +4706,15 @@ msgid "Nothing Coming Up"
 msgstr ""
 
 msgid "More Details…"
+msgstr ""
+
+msgid "Lunch with Sam tomorrow at 12:30"
+msgstr ""
+
+msgid "Type what and when, then press Enter."
+msgstr ""
+
+msgid "New Event…"
 msgstr ""
 
 msgid "In {n} hour"
@@ -4610,6 +4859,9 @@ msgstr ""
 msgid "Color…"
 msgstr ""
 
+msgid "Set Alias…"
+msgstr ""
+
 msgid "Refresh"
 msgstr ""
 
@@ -4662,15 +4914,6 @@ msgid "List"
 msgstr ""
 
 msgid "Search events"
-msgstr ""
-
-msgid "Lunch with Sam tomorrow at 12:30"
-msgstr ""
-
-msgid "Type what and when, then press Enter."
-msgstr ""
-
-msgid "New Event…"
 msgstr ""
 
 msgid "No Calendars"
@@ -5140,9 +5383,6 @@ msgstr ""
 msgid "Uploading…"
 msgstr ""
 
-msgid "Attach Files"
-msgstr ""
-
 msgid "Attach {name}"
 msgstr ""
 
@@ -5272,6 +5512,9 @@ msgid "They prefer encrypted mail."
 msgstr ""
 
 msgid "No OpenPGP key: mail to this recipient cannot be encrypted."
+msgstr ""
+
+msgid "OpenPGP key from their mail (Autocrypt), not yet confirmed as theirs."
 msgstr ""
 
 msgid ""
@@ -5520,9 +5763,6 @@ msgstr ""
 msgid "Delete Draft"
 msgstr ""
 
-msgid "Send"
-msgstr ""
-
 msgid "Send options"
 msgstr ""
 
@@ -5551,12 +5791,6 @@ msgid "Import into"
 msgstr ""
 
 msgid "Search names and addresses"
-msgstr ""
-
-msgid "Select All"
-msgstr ""
-
-msgid "Select None"
 msgstr ""
 
 msgid "{n} selected"
@@ -5612,6 +5846,9 @@ msgid "Address book"
 msgstr ""
 
 msgid "Server"
+msgstr ""
+
+msgid "Online calendars need Evolution Data Server."
 msgstr ""
 
 msgid "Its calendars show in Calendar."
@@ -5687,6 +5924,11 @@ msgstr ""
 msgid "Add Address Book"
 msgstr ""
 
+msgid ""
+"LDAP directories need the evolution-data-server package, which is not "
+"installed."
+msgstr ""
+
 msgid "Added in GNOME Online Accounts"
 msgstr ""
 
@@ -5720,6 +5962,9 @@ msgid "From GNOME Online Accounts"
 msgstr ""
 
 msgid "Kept by Evolution Data Server, set up in Evolution or GNOME Contacts"
+msgstr ""
+
+msgid "Nothing on the server changes."
 msgstr ""
 
 msgid ""
@@ -5772,12 +6017,6 @@ msgid "Look again for address books"
 msgstr ""
 
 msgid "Add Address Book…"
-msgstr ""
-
-msgid ""
-"Address books need Evolution Data Server, which is not installed. Install "
-"the evolution-data-server package (it runs without GNOME) and reopen this "
-"page."
 msgstr ""
 
 msgid "New Contacts"
@@ -5840,11 +6079,14 @@ msgstr ""
 msgid "Add contacts in the Contacts view to see them here."
 msgstr ""
 
-msgid "Rename Address Book"
+msgid "The name is used here only."
 msgstr ""
 
 msgid ""
 "The name is used here only. GNOME Contacts and Evolution keep the book’s own."
+msgstr ""
+
+msgid "Rename Address Book"
 msgstr ""
 
 msgid "Use Its Own Name"
@@ -6149,7 +6391,7 @@ msgstr ""
 
 msgid ""
 "Add a contact with the + button, or import vCard or CSV files. The address "
-"books of GNOME Contacts are listed here too."
+"books of your online accounts are listed here too."
 msgstr ""
 
 msgid "Search contacts (Ctrl+F)"
@@ -6282,9 +6524,6 @@ msgstr ""
 msgid "Act on a message"
 msgstr ""
 
-msgid "Writing"
-msgstr ""
-
 msgid "Everything else"
 msgstr ""
 
@@ -6328,6 +6567,15 @@ msgid "Open every conversation in the list"
 msgstr ""
 
 msgid "Fold every conversation in the list"
+msgstr ""
+
+msgid "Go back to the message read before"
+msgstr ""
+
+msgid "Go forward again"
+msgstr ""
+
+msgid "Switch to the message read before, and back"
 msgstr ""
 
 msgid "Reply to all"
@@ -6393,16 +6641,85 @@ msgstr ""
 msgid "Undo the last action"
 msgstr ""
 
+msgid "Show the plain text or the formatted text"
+msgstr ""
+
+msgid "Load remote content"
+msgstr ""
+
+msgid "Apply filters to the folder or the selected messages"
+msgstr ""
+
+msgid "Print the message you are reading"
+msgstr ""
+
+msgid "Preview before printing"
+msgstr ""
+
 msgid "Compose"
 msgstr ""
 
 msgid "Compose in a window"
 msgstr ""
 
+msgid "New message from a template"
+msgstr ""
+
 msgid "Check for new mail"
 msgstr ""
 
 msgid "Show the keyboard shortcuts"
+msgstr ""
+
+msgid "Command palette: search actions, folders and tags"
+msgstr ""
+
+msgid "Command palette, actions only"
+msgstr ""
+
+msgid "Open a message or mbox file"
+msgstr ""
+
+msgid "Turn conversation grouping on or off"
+msgstr ""
+
+msgid "Collapse or expand the sidebar"
+msgstr ""
+
+msgid "Show or hide the accounts in the sidebar"
+msgstr ""
+
+msgid "Show or hide the New Message button"
+msgstr ""
+
+msgid "Show the console (when Console mode is on in Settings)"
+msgstr ""
+
+msgid "Turn the classic layout on or off"
+msgstr ""
+
+msgid "Turn Focus Mode on or off"
+msgstr ""
+
+msgid "Turn fullscreen on or off"
+msgstr ""
+
+msgid "Show or hide the day panel"
+msgstr ""
+
+msgid "Show or hide the task panel"
+msgstr ""
+
+msgid "Zoom the message in"
+msgstr ""
+
+msgid "Zoom the message out"
+msgstr ""
+
+msgid "Reset the message zoom"
+msgstr ""
+
+msgid "Show the status bar (also: long-press Refresh)"
 msgstr ""
 
 msgid "The number keys add and remove tags."
@@ -6412,6 +6729,12 @@ msgid "With Gmail keys, g and * start a two-key shortcut."
 msgstr ""
 
 msgid "Only a letter or a symbol can be a single-key shortcut."
+msgstr ""
+
+msgid "This key is not editable."
+msgstr ""
+
+msgid "Text fields and the composer need this key."
 msgstr ""
 
 msgid "Later today ({time})"
@@ -6764,9 +7087,6 @@ msgstr ""
 msgid "{cur} of {total}"
 msgstr ""
 
-msgid "Message zoom. Click or press Ctrl+0 to go back to the default."
-msgstr ""
-
 msgid ""
 "Show this message in light or dark mode. Other messages are not affected."
 msgstr ""
@@ -6783,6 +7103,12 @@ msgstr ""
 #. is picked for the message theme — `dim-label` would
 #. fade it against the app's instead.
 msgid "Loading…"
+msgstr ""
+
+msgid "Message zoom. Click or press Ctrl+0 to go back to the default."
+msgstr ""
+
+msgid "Message zoom. Click to go back to the default."
 msgstr ""
 
 msgid "Show quoted text"
@@ -7131,6 +7457,9 @@ msgid "In the keyring. Whoever can unlock that can use the key."
 msgstr ""
 
 msgid "issued by {issuer}"
+msgstr ""
+
+msgid "Page {page} of {pages}"
 msgstr ""
 
 msgid "Paste the fingerprint they gave you"
@@ -7660,6 +7989,9 @@ msgstr ""
 msgid "Reader View off"
 msgstr ""
 
+msgid "Ctrl+0 returns to the default."
+msgstr ""
+
 msgid "Needs Sushi, the GNOME file previewer."
 msgstr ""
 
@@ -7688,6 +8020,14 @@ msgid ""
 msgstr ""
 
 msgid "Add a word"
+msgstr ""
+
+msgid ""
+"Off leaves only the unified section. Toggle with Ctrl+Shift+A or the main "
+"menu."
+msgstr ""
+
+msgid "Off leaves only the unified section."
 msgstr ""
 
 msgid "Top of the sidebar"
@@ -7744,6 +8084,9 @@ msgstr ""
 msgid "Software"
 msgstr ""
 
+msgid "F11 switches fullscreen on and off."
+msgstr ""
+
 msgid "A year"
 msgstr ""
 
@@ -7785,14 +8128,18 @@ msgstr ""
 
 #. Above every group, as it is about them all.
 msgid ""
-"Click an action to give it another key. The arrow keys, the number keys for "
-"tags and the keys held with Ctrl are not editable."
+"Click an action to give it a single key, or one held with Ctrl or Alt. The "
+"arrow keys, the number keys for tags and the composer’s keys are not "
+"editable."
 msgstr ""
 
 msgid "Restore Default"
 msgstr ""
 
-msgid "Press a key for “{action}”. Backspace removes its key."
+msgid "Press a key for “{action}”. Backspace removes {key}."
+msgstr ""
+
+msgid "Press a key for “{action}”."
 msgstr ""
 
 msgid "Set Shortcut"
@@ -7802,9 +8149,6 @@ msgid "Remove Key"
 msgstr ""
 
 msgid "Replace"
-msgstr ""
-
-msgid "Keys held with Ctrl or Alt are not editable. Press a key on its own."
 msgstr ""
 
 msgid ""
@@ -8081,6 +8425,11 @@ msgid ""
 "their own settings. Ctrl+Shift+F or the main menu turns it on."
 msgstr ""
 
+msgid ""
+"While it is on, the message list and the reader follow this page in place of "
+"their own settings."
+msgstr ""
+
 msgid "Start in Focus Mode"
 msgstr ""
 
@@ -8219,6 +8568,9 @@ msgstr ""
 msgid "Group by date"
 msgstr ""
 
+msgid "Show Recently Read button"
+msgstr ""
+
 msgid "Avatars and Tags"
 msgstr ""
 
@@ -8350,11 +8702,6 @@ msgid "Classic layout"
 msgstr ""
 
 msgid "Show accounts"
-msgstr ""
-
-msgid ""
-"Off leaves only the unified section. Toggle with Ctrl+Shift+A or the main "
-"menu."
 msgstr ""
 
 msgid "Show New Message button"
@@ -8549,13 +8896,16 @@ msgstr ""
 msgid "Forget this word"
 msgstr ""
 
+msgid "The picture could not be read."
+msgstr ""
+
+msgid "Could Not Print"
+msgstr ""
+
 msgid "Print Message"
 msgstr ""
 
 msgid "No PDF writer is available on this system"
-msgstr ""
-
-msgid "Page {page} of {pages}"
 msgstr ""
 
 msgid "Save as PDF…"
@@ -8607,15 +8957,6 @@ msgid "Heading 3"
 msgstr ""
 
 msgid "Preformatted"
-msgstr ""
-
-msgid "Bold"
-msgstr ""
-
-msgid "Italic"
-msgstr ""
-
-msgid "Underline"
 msgstr ""
 
 msgid "Strikethrough"
@@ -8801,9 +9142,6 @@ msgid "Remove from Favorites"
 msgstr ""
 
 msgid "Add to Favorites"
-msgstr ""
-
-msgid "Apply Filters"
 msgstr ""
 
 msgid "Edit Filter…"
@@ -10269,9 +10607,6 @@ msgstr ""
 msgid "Mark as read when moved to Trash"
 msgstr ""
 
-msgid "Ctrl+0 returns to the default."
-msgstr ""
-
 msgid "Scale wide messages to fit the reading pane"
 msgstr ""
 
@@ -10407,9 +10742,6 @@ msgstr ""
 msgid "Start fullscreen"
 msgstr ""
 
-msgid "F11 switches fullscreen on and off."
-msgstr ""
-
 msgid "Show a tray icon"
 msgstr ""
 
@@ -10438,9 +10770,6 @@ msgid "Gmail keys"
 msgstr ""
 
 msgid "Swaps the single-key shortcuts for Gmail equivalents."
-msgstr ""
-
-msgid "Give an action another single key."
 msgstr ""
 
 msgid "Status bar"
@@ -10544,13 +10873,7 @@ msgstr ""
 msgid "Paste with Formatting"
 msgstr ""
 
-msgid "Paste as Plain Text"
-msgstr ""
-
 msgid "Cut"
-msgstr ""
-
-msgid "Insert Emoji"
 msgstr ""
 
 msgid "Email Client"

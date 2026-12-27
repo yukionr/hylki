@@ -2,6 +2,130 @@
 
 ## Unreleased
 
+- **Read a whole PDF in the preview** (#880, asked for by macthecadillac). The
+  preview of an attached PDF showed its first page only. It now shows every
+  page, one under another, wide enough to read, with the page number below.
+  Scroll, drag or use the arrow keys, Page Up, Page Down, Home and End. A click
+  on a page zooms it. The preview in Attachments does the same, except for the
+  zoom.
+- **A spinner turns while a preview loads** (#880). In Attachments, a PDF or
+  picture that was not downloaded yet showed only its icon until it arrived.
+- **Fixed: one failed download in Attachments stopped every later one** there,
+  until Hylki was started again. The preview now says "No preview available",
+  and the next file downloads as usual.
+- **Fixed: ← and → did not go to the next file in the preview in Attachments**
+  after a click on a thumbnail. They moved the highlight in the grid behind it.
+- **A key for the filters** (#888, asked for by tledford4). Ctrl+Y runs
+  them over the messages you have selected, or over the open folder when fewer
+  than two are. **Apply Filters** in the command palette does the same, and
+  the key can be changed in Settings → System → Customize Shortcuts.
+- **Ctrl+Y no longer redoes a move, a delete or a star** in the main window,
+  where it now applies the filters. Redo there is Ctrl+Shift+Z. In the
+  composer and in text fields both keys still redo your typing.
+- **Every shortcut of the main window is in the command palette**, with its
+  key: moving through a conversation, reply in a window, mark as read or
+  unread, select by kind, zoom, load remote content, plain text, fullscreen,
+  the classic layout, a tag to add or remove and more. Single keys and Gmail's
+  show beside their actions while they are on.
+- **The composer's and the calendar's shortcuts are in the palette too**, at
+  the top, while you are writing or the calendar is on show: send, attach
+  files, go to Cc, bold, insert an emoji, find in the text and more in the
+  composer; new event, today, the views and search in the calendar.
+- **Fixed: typing after Ctrl+Shift+K searched everything**, not actions only.
+  The `>` it opens with was selected, so the first letter replaced it.
+- **Fixed: Esc did not close the command palette.**
+- **Filters that never run by themselves** (#888). **Run only when you apply
+  filters**, in a filter's editor, keeps it away from arriving mail, for a
+  cleanup you start yourself.
+- **Fixed: Apply Now took a minute and a half to finish** on Microsoft 365,
+  JMAP and POP3 accounts, however soon the mail was done.
+- **Contacts of your online accounts, without Evolution or GNOME Contacts**
+  (#882, asked for by mfreeman72). Where Evolution Data Server is not
+  installed, Hylki now syncs the address books of GNOME Online Accounts itself:
+  Google, Nextcloud, iCloud, WebDAV and Microsoft 365. **Add Address Book…**
+  works there too, for any CardDAV server. Contacts are read, added, changed
+  and deleted, with their photos and groups. A change made offline is sent
+  later, and a contact changed in two places is never overwritten.
+- **The next messages stay in sight as you move through the list with the
+  keyboard** (PR #864, by Gabriele Monaco). The arrow keys, Page Up and Page
+  Down and the single keys keep two more rows in view past the one you reach,
+  also while you select several with Shift. A click never moves the list.
+- **Fixed: answering "This and Following" on a Google calendar answered every
+  date**. Declining a repeating meeting from one date on declined the earlier
+  dates too. On Google each date now gets the answer by itself, up to 100 dates
+  and two years ahead, and a notice says where it stopped.
+- **Colors for events in Google calendars** (#756, asked for by rsx-xp). The
+  **Color** row in the event editor was greyed out there. It now offers
+  Google's eleven event colors, which show in Google Calendar on the web and
+  on your phone too, and colors set there show in Hylki.
+- **Builds for Arch packagers** (#889 by bjesus). Each release on GitHub now has
+  a `hylki-<version>-arch-<arch>.tar.zst` for x86_64 and ARM, built against
+  Arch's own libraries, so that an Arch package can be made without compiling
+  Hylki.
+- **View Source is under View** (#887) in the menu of a message in the reading
+  pane, from a right click or its ⋯. It was under **More**.
+
+## 2.3.2 — 2026-12-26
+
+A security fix for IMAP accounts. Please update.
+
+- **Security: a `mid:` link could send commands to your mail server.** A
+  crafted link to a message, once clicked, could change or delete mail in an
+  IMAP account. Such links are now refused, and no command with a line break in
+  it is sent. Undo and snoozed mail coming back also match the exact message,
+  not another one with a similar ID. Reported privately by Dandiccf.
+
+## 2.3.1 — 2026-12-26
+
+Fixes for the rows of two and three preview lines, mail read with a font of
+your own, S/MIME on Arch Linux, the import window for .ics files, and Escape in
+Settings and the Move To list. Greek, Japanese and German are complete.
+
+- **Fixed: two or three preview lines were cut off** (#885, reported by
+  yioannides). With **Preview Lines** set above one, the rows in the message
+  list stayed one line tall. They grow to fit again.
+- **Fixed: hidden text and broken columns with Use my own font** (#826,
+  reported by rsx-xp). **Settings → Reading → Use my own font** gave text the
+  sender had set to size zero the size of the rest, so a booking confirmation
+  showed `%%=` between its rows, thin lines came out as thick bars and columns
+  fell under each other.
+- **Fixed: the reason an S/MIME message can't be opened on Arch Linux** (PR
+  #883 by bjesus). A message encrypted to a certificate you don't have the key
+  of said "No such device" with some versions of GnuPG. The tests that
+  stopped 2.3.0 from building there pass again.
+- **Fixed: Escape closes the Move To list.** With the cursor in its search
+  field, where it starts, the key did nothing.
+- **Fixed: Escape closes the Settings window.** It only closed the search
+  there.
+- **Fixed: the import window was too narrow for an event** (#862, reported by
+  rsx-xp). Dates and links were broken over several lines and the scrollbar lay
+  over the text. It is wider where the window has the room.
+
+- **Translations:** Greek (PR #886 by Yiannis Ioannides), 3259 of 3259 strings
+  translated; Japanese (PR #881 by inryoku), 3259 of 3259;
+  German (PR #879 by Samuel Edlmeier), 3259 of 3259.
+
+## 2.3.0 — 2026-12-24
+
+Everything from 2.3.0-beta.1 to 2.3.0-beta.6. Encrypted and signed S/MIME
+mail can be read and written, mail files can be imported into any account, a
+folder's old messages can move to Trash by age, and messages open in one
+window with a sidebar. Alt+← and Alt+→ go back and forward through the
+messages read, replies show as a tree in the one-line list, the composer has
+a find bar, and the shortcuts held with Ctrl or Alt can be changed. Calendars
+can have an alias and an .ics file shows its events before they are imported.
+AI agents can save attachments and move mail between accounts. Security fix:
+a forged message can no longer replace a contact's encryption key.
+
+- **New: change the shortcuts held with Ctrl or Alt too.** **Settings → System
+  → Customize Shortcuts** covered the single keys only. An action can now also
+  have a key held with <kbd>Ctrl</kbd> or <kbd>Alt</kbd>, or a function key,
+  and actions like Focus Mode, Print and the command palette are in the list.
+  Give **Archive** <kbd>Ctrl+E</kbd>, say. These work with single-key shortcuts
+  off as well. Copy, paste, undo, Quit and the composer's own keys stay as they
+  are.
+- **New: the reply keys work in a message's own window.** <kbd>Ctrl+R</kbd>,
+  <kbd>Ctrl+Shift+R</kbd> and <kbd>Ctrl+N</kbd> did nothing there.
 - **New: agents can save attachments as files** (#848, requested by
   remiceres). An AI agent connected over MCP could only read a PDF's text. One
   allowed to read attachments can now also save the file as it was sent. It goes
@@ -19,15 +143,87 @@
   to Trash, just once or, with **Delete automatically** on, from then on. The
   dialog says how many messages would go now, and starred messages stay. It
   works on every kind of account, POP3 and On This Computer included.
+- **New: see what an .ics file holds before importing it** (#862, requested by
+  rsx-xp). The import dialog now shows each event's title, time and place, and
+  how often it repeats. A file with one event shows its description too.
+- **New: give a calendar an alias** (#878, requested by c-s-1). Right-click a
+  calendar or a task list and choose **Set Alias…** to have Hylki show a name
+  of your own for it, in the lists and wherever a calendar is picked. The
+  server keeps its own name.
+- **Fix: calendars of different accounts under one heading** (#878, reported
+  by c-s-1). Accounts that sign in with the same user name were listed as one,
+  as with DavMail. Each now has a heading of its own: the name given to the
+  account, or the user name with the server or its address where several
+  accounts share it. Settings and the calendar pickers use the same names.
+- **Fix: printing that failed said nothing** (#875, reported by
+  johanneskoester). When a message or an attachment cannot be printed, a
+  dialog now says so with the reason, which is in the log too.
+- **Fix: a tag on a reply just sent was lost** (#873, reported by amadeusp).
+  A tag or a star given to a reply in its conversation before its copy was
+  back from Sent did not reach the server. It now goes to the copy once that
+  arrives.
+- **Fix: your own picture on a conversation you answered.** With **Show your
+  own replies in the message list** on, a reply put your account's picture on
+  the conversation's row. The row now keeps the picture of the other person
+  who wrote last. With **Show all senders** off, the row names only who wrote
+  last and still shows their picture.
+- **Fix: a click beside a previewed attachment zoomed it** (#874, reported by
+  johanneskoester). A click on the dimmed area now closes the preview. One on
+  the picture or page still zooms.
+- **Fix: choosing a calendar closed the New Event popover** (#863, reported by
+  rsx-xp). Picking a calendar with a long name made the popover grow, and it
+  closed with no event made. It now keeps its size.
+- **Fix: some .ics files could not be imported into a Google calendar** (#865,
+  reported by rsx-xp). A file whose event has properties with nothing in them
+  (`RRULE:`, `GEO:`) was refused with "HTTP error code 400 (Bad Request)".
+  Hylki now leaves empty and unreadable lines out. A file holding a task
+  beside its events also imports: the events go in, and the task is left out.
 - **Fix: Junk and Trash never emptied themselves on POP3 accounts.** **Empty
   Junk automatically** and **Empty Trash automatically** could be set but did
   nothing. They now erase that mail, from the server too, once it has been in
   the folder for the days you chose. Mail already there counts from the first
   check after this update.
+- **Fix: folders and messages did not open through DavMail** (#846, reported by
+  johanneskoester). With DavMail's keepalive on, a folder of more than 500
+  messages, or a large message that was slow to load, gave "the server's reply
+  could not be read".
 - **Fix: messages ignored your font settings in the Flatpak** (#859, reported
   by macthecadillac). The reader and the composer now use the fonts chosen in
   `~/.config/fontconfig`, as the rest of the window can. The system-wide
   `/etc/fonts/local.conf` is still out of a Flatpak's reach.
+- **Fix: a forged message could replace a contact's encryption key.** With
+  **Send your key with your mail** on, Hylki learns other people's OpenPGP keys
+  from their mail when the mail server says the sender is genuine. If your
+  provider adds no such report, a forger could write one, and your mail to that
+  contact could then be encrypted to the forger's key. A key is now learned
+  only on the word of a server Hylki knows to check your mail. **Keys learned
+  from mail so far are kept but marked as not confirmed**: they no longer turn
+  Encrypt on by themselves when you start a message, and Hylki asks once before
+  encrypting to one. A key is confirmed when that person's next checked mail
+  carries it. Your own keyring and keys found by looking up an address are not
+  affected. Versions 1.49.0 to 2.2.0 could learn a forged key. See
+  [Keys learned before Hylki 2.3.0](docs/DOCUMENTATION.md#keys-learned-before-hylki-230).
+- **Fix: Hylki could quit when every display went away** (PR #872 by Edwin
+  Krisnha). On Wayland, closing the lid or unplugging the only monitor could
+  crash WebKitGTK, which draws the messages, and Hylki with it. It depended on
+  timing, so it did not happen every time.
+- **Fix: "Sender not verified" on mail that was signed properly** (PR #867 by
+  inryoku). A message signed by both its sender and a mailing service could show
+  that badge, depending on which signature the mail server listed last. Any
+  signature by the sender's own domain now counts, and the badge's details list
+  each one with its result. A result written with spaces, like `dmarc = pass`,
+  is read too. Mail Hylki has already checked keeps its badge until it is
+  downloaded again. What each badge means is in
+  [Sender authentication](docs/DOCUMENTATION.md#sender-authentication)
+  (PR #866 by inryoku).
+- **Fix: "Possible forgery" on mail from a domain with a broken DMARC record**
+  (PR #868 by inryoku). The mail server reports that as an error, not as a
+  failed check. The other checks now decide which badge the message gets, and a
+  check that really failed still shows the red warning.
+- **Fix: unrelated senders under one suffix counted as the same** (PR #869 by
+  inryoku). Schools under `ed.jp`, say, or sites under `github.io` were treated
+  as one sender, so a signature from one could verify mail from another. Hylki
+  now tells domains apart by the public suffix list, as browsers do.
 - **Fix: a renamed folder showed an empty list.** Renaming the open folder
   could leave its message list blank until another folder was opened,
   most often in On This Computer. The mail was still there.
@@ -151,10 +347,13 @@
   forward buttons, step back and forward through the messages read, each in
   the list it was read in. <kbd>Ctrl+Tab</kbd> switches to the message read
   before and back again, so a message opened from a notification is one key
-  away from the one it interrupted. <kbd>Ctrl+Shift+Tab</kbd> (<kbd>g</kbd>
-  <kbd>h</kbd> with Gmail keys) and the command palette open **Recently
-  Read**, the last twelve. A **Go Back** button, its right-click opening the
-  same list, can be added in **Settings → Appearance → Toolbar**.
+  away from the one it interrupted. <kbd>Ctrl+H</kbd> or
+  <kbd>Ctrl+Shift+Tab</kbd> (<kbd>g</kbd> <kbd>h</kbd> with Gmail keys) and
+  the command palette open **Recently Read**, the last twelve. A **Go Back**
+  button, its right-click opening the same list, can be added in
+  **Settings → Appearance → Toolbar**, and **Settings → Message List → Show
+  Recently Read button** puts one for the list beside the search button above
+  the messages.
 - **New: replies as a tree in the one-line list** (#820, requested by
   glemco). An opened-out conversation puts each reply under the message it
   answers, set in a step per level, so the replies to each patch of a
@@ -281,10 +480,12 @@
   looked inside; the others listed the encrypted file itself.
 
 - **Translations:** Italian (PR #837 by Gabriele Monaco), reviewed
-  throughout, 2811 of 3186 strings translated; German (PR #851 by Samuel
-  Edlmeier), 3122 of 3186; Portuguese and Brazilian Portuguese (PR #852 by
-  Paulo Fino), 3186 of 3226 each; French (PR #853 by frenchy82), 3186 of
-  3226; Spanish (PR #858 by Miguel Angel Nieto), 3225 of 3226.
+  throughout, 2805 of 3259 strings translated; German (PRs #851, #860 and #871
+  by Samuel Edlmeier), 3250 of 3259; Brazilian Portuguese (PR #852 by Paulo
+  Fino and PRs #861 and #870 by Sobeitnow), 3250 of 3259; Portuguese (PR #852
+  by Paulo Fino), 3179 of 3259; French (PR #853 by frenchy82), 3179 of 3259;
+  Spanish (PR #858 by Miguel Angel Nieto), 3218 of 3259; Simplified Chinese
+  (PR #876 by lancelee25), 3250 of 3259.
 
 ## 2.2.0 — 2026-12-17
 

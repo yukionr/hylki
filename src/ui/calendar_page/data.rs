@@ -67,6 +67,25 @@ impl ReadScope {
     }
 }
 
+/// Read `cal` in the background, then its events' colors where they are
+/// kept elsewhere (Google's), so that a slow answer holds nothing up.
+fn read(backend: store::Backend, cal: CalInfo, scope: ReadScope, s: relm4::Sender<Cmd>) {
+    std::thread::spawn(move || {
+        let r = match scope {
+            ReadScope::Full => store::load(backend, &cal),
+            ReadScope::Panel { day, ahead } => store::load_panel(&cal, day, ahead),
+        };
+        let _ = s.send(Cmd::Loaded(cal.uid.clone(), scope, r));
+        sync_colors(backend, &cal, &s);
+    });
+}
+
+fn sync_colors(backend: store::Backend, cal: &CalInfo, s: &relm4::Sender<Cmd>) {
+    if store::sync_colors(backend, cal) {
+        let _ = s.send(Cmd::Changed(cal.uid.clone()));
+    }
+}
+
 impl CalendarPage {
     pub(super) fn on_shown(&mut self, sender: &ComponentSender<Self>) {
         self.visited = true;
@@ -168,28 +187,23 @@ impl CalendarPage {
 
     fn read_calendars(&mut self, sender: &ComponentSender<Self>, replace: bool) {
         for c in &self.calendars {
-            if !self.read_scope.includes(self.hidden.contains(&c.uid))
-                || (!replace && self.loaded.contains_key(&c.uid))
-                || !self.loading.insert(c.uid.clone())
-            {
+            if !self.read_scope.includes(self.hidden.contains(&c.uid)) || self.loading.contains(&c.uid) {
                 continue;
             }
+            if !replace && self.loaded.contains_key(&c.uid) {
+                // A color given at Google moves no revision here.
+                let (backend, s, cal) = (self.backend, sender.command_sender().clone(), c.clone());
+                std::thread::spawn(move || sync_colors(backend, &cal, &s));
+                continue;
+            }
+            self.loading.insert(c.uid.clone());
             self.load(c, self.read_scope, sender);
         }
         self.show_loading();
     }
 
     fn load(&self, cal: &CalInfo, scope: ReadScope, sender: &ComponentSender<Self>) {
-        let backend = self.backend;
-        let cal = cal.clone();
-        let s = sender.command_sender().clone();
-        std::thread::spawn(move || {
-            let r = match scope {
-                ReadScope::Full => store::load(backend, &cal),
-                ReadScope::Panel { day, ahead } => store::load_panel(&cal, day, ahead),
-            };
-            let _ = s.send(Cmd::Loaded(cal.uid, scope, r));
-        });
+        read(self.backend, cal.clone(), scope, sender.command_sender().clone());
     }
 
     pub(super) fn on_loaded(
@@ -312,10 +326,7 @@ impl CalendarPage {
         let backend = self.backend;
         let s = sender.command_sender().clone();
         glib::timeout_add_local_once(StdDuration::from_millis(400), move || {
-            std::thread::spawn(move || {
-                let r = store::load(backend, &cal);
-                let _ = s.send(Cmd::Loaded(cal.uid, ReadScope::Full, r));
-            });
+            read(backend, cal, ReadScope::Full, s);
         });
     }
 

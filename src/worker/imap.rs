@@ -27,6 +27,7 @@ mod bodies;
 pub(super) mod connect;
 mod dispatch;
 mod doubled_flags;
+mod extra_spaces;
 pub(super) mod fetch_mode;
 mod flag_sync;
 mod folders;
@@ -46,6 +47,8 @@ mod live_copy_tests;
 mod live_count_tests;
 #[cfg(test)]
 mod live_hierarchy_tests;
+#[cfg(test)]
+mod live_message_id_tests;
 #[cfg(test)]
 mod live_sweep_tests;
 #[cfg(test)]

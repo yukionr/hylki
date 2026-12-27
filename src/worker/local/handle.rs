@@ -271,7 +271,7 @@ impl<E: Fn(WorkerEvent)> LocalWorker<E> {
                 return;
             }
         };
-        let (body, check, has) = render_raw(&raw);
+        let (body, check, has) = render_raw(&raw, Some(&self.account.email));
         let files = files_found(
             self.cache.as_ref(),
             (account_id, path, uid),
@@ -328,10 +328,13 @@ impl<E: Fn(WorkerEvent)> LocalWorker<E> {
                     items,
                 });
             }
-            Err(e) => (self.emit)(WorkerEvent::error(i18n_f(
-                "Could not load attachments: {e}",
-                &[("e", &e.to_string())],
-            ))),
+            Err(e) => {
+                (self.emit)(WorkerEvent::error(i18n_f(
+                    "Could not load attachments: {e}",
+                    &[("e", &e.to_string())],
+                )));
+                (self.emit)(WorkerEvent::AttachmentsFailed { path, message_id });
+            }
         }
     }
 
